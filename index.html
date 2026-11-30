@@ -25,6 +25,8 @@ label{display:block;color:var(--mut);font-size:12px;margin:10px 0 4px}h2{margin:
 .rep{border-inline-start:3px solid var(--gold);padding:6px 10px;margin:8px 0;background:var(--in);border-radius:8px;white-space:pre-wrap}
 .chip{display:block;width:100%;text-align:start;margin:6px 0;background:var(--in);border:1px solid var(--line);color:var(--tx);font-weight:400}.chip:hover{border-color:var(--gold)}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:start;font-weight:400}th{font-weight:700}td select,th select{padding:4px 6px}
+td input[type=time]{width:112px;padding:4px}.ck{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mut);margin:2px 0 0}.ck input{width:auto}
+#sheet.wk{page:wk}@page wk{size:A4 landscape;margin:10mm}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 @page{size:A4;margin:12mm}
 @media print{.np,header,nav,footer{display:none!important}body{background:#fff!important}#sheet{background:#fff!important;border:0!important}#sheet *{color:#000!important;background:transparent!important}}
@@ -39,7 +41,7 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUser
 import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,query,where,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const app=initializeApp(C),auth=getAuth(app),db=getFirestore(app);
 const DEPTS=[['dgm','نائب المدير العام','Deputy GM'],['rec','الاستقبال','Reception'],['hk','الإشراف الداخلي','Housekeeping'],['mnt','الصيانة','Maintenance'],['con','المتابعة والإنشاءات','Follow-up & Construction'],['it','الدعم الفني وتكنولوجيا المعلومات','IT & Technical Support'],['mkt','التسويق والمبيعات','Marketing & Sales'],['fin','الإدارة المالية','Finance'],['acc','قسم الحسابات','Accounts'],['pur','المشتريات والمخازن','Procurement & Stores'],['sec','الأمن','Security'],['hr','الموارد البشرية','Human Resources'],['leg','الشؤون القانونية','Legal Affairs']].map(a=>({id:a[0],n:[a[1],a[2]]}));
-const SEC=['dash','daily','half'],F={d:['works','obs','plan','notes'],h:['done','key','next','hobs','need']};
+const SEC=['dash','daily','half','week'],F={d:['works','obs','plan','notes'],h:['done','key','next','hobs','need']};
 const T={co:['شركة فطرة لإدارة المشروعات','Fetra Project Management'],loc:['مونت كايرو','Mont Cairo'],user:['اسم المستخدم أو الإيميل','Username or email'],pass:['كلمة المرور','Password'],enter:['دخول','Login'],bad:['بيانات الدخول غير صحيحة','Invalid credentials'],out:['خروج','Logout'],
 dash:['لوحة المؤشرات','Dashboard'],daily:['التقارير اليومية','Daily reports'],half:['التقارير النصف شهرية','Half-monthly reports'],arch:['أرشيف التقارير','Archive'],users:['المستخدمون والصلاحيات','Users & permissions'],
 dep:['القسم','Department'],date:['التاريخ','Date'],from:['من','From'],to:['إلى','To'],save:['حفظ التقرير','Save report'],saved:['تم الحفظ','Saved'],back:['رجوع','Back'],
@@ -50,13 +52,14 @@ nm:['الاسم','Name'],un:['اسم الدخول','Username'],create:['إنشا
 l0:['مخفي','Hidden'],l1:['عرض','View'],l2:['عرض وتعديل','View & edit'],all:['الكل','All'],hint:['الأرشيف يعرض التقارير حسب صلاحية التقارير اليومية والنصف شهرية.','The archive follows the daily and half-monthly permissions.'],
 depts:['الأقسام','Departments'],td:['تقارير اليوم',"Today's reports"],hm:['نصف شهرية هذا الشهر','Half-monthly this month'],dn:['يومي','Daily'],hn:['نصف شهري','Half-monthly'],last:['آخر تقرير','Last report'],
 wr:['كاتب التقرير','Author'],edited:['تم التعديل','Edited'],left:['متاح لك التعديل لمدة','You can edit for'],hrs:['ساعة','h'],perr:['لا تملك صلاحية هذا الإجراء','Not allowed'],
+week:['الجدول الأسبوعي','Weekly schedule'],staff:['موظفو القسم','Department staff'],addst:['إضافة موظف','Add employee'],total:['الإجمالي (ساعة)','Total (h)'],off:['إجازة','Off'],emp:['الموظف','Employee'],copy:['نسخ من الأسبوع السابق','Copy last week'],nost:['أضف أسماء موظفي القسم أولاً','Add the department staff first'],wfrom:['من الجمعة','From Fri'],wto:['إلى الخميس','to Thu'],wait:['جارٍ التحميل…','Loading…'],
 by:['تصميم البرنامج: إدارة التكنولوجيا والمعلومات – خالد حلمي','Designed by IT Department – Khaled Helmy']};
 const S=window.S={d:null,r:null,a:'',e:null,dr:{}};
 let L=localStorage.getItem('mc_l')||'ar',TH=localStorage.getItem('mc_t')||'dark',cur=null,tab,reps=[],users=[],msg='';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const t=k=>T[k][L=='ar'?0:1],dn=d=>d.n[L=='ar'?0:1],today=()=>new Date().toISOString().slice(0,10),sk=r=>r.t=='d'?'daily':'half',DD=id=>DEPTS.find(x=>x.id==id)||{n:['؟','?']};
 const lv=(d,s)=>cur.admin?2:(cur.perms?.[d]?.[s]||0),AD=s=>DEPTS.filter(d=>lv(d.id,s)>=1),W=k=>DEPTS.some(d=>lv(d.id,k)>=2);
-const TABS=()=>['dash','daily','half','arch','users'].filter(k=>k=='users'?cur.admin:k=='arch'?AD('daily').length+AD('half').length>0:k=='dash'?AD('dash').length>0:W(k));
+const TABS=()=>['dash','daily','half','week','arch','users'].filter(k=>k=='users'?cur.admin:k=='arch'?AD('daily').length+AD('half').length>0:k=='dash'||k=='week'?AD(k).length>0:W(k));
 const canEdit=r=>cur.admin||(r.uid==cur.uid&&lv(r.dept,sk(r))>=2&&Date.now()-r.ms<864e5);
 async function loadReps(){const R=collection(db,'reports');const qs=cur.admin?[query(R)]:DEPTS.flatMap(d=>['d','h'].map(x=>[d.id,x])).filter(([d,x])=>lv(d,x=='d'?'daily':'half')>=1).map(([d,x])=>query(R,where('dept','==',d),where('t','==',x)));
 reps=(await Promise.all(qs.map(getDocs))).flatMap(s=>s.docs.map(x=>{const r=x.data();return{...r,id:x.id,ms:r.created?.toMillis?.()||Date.now()}}));reps.sort((a,b)=>b.date.localeCompare(a.date)||b.ms-a.ms)}
@@ -65,7 +68,7 @@ onAuthStateChanged(auth,async u=>{if(!u){cur=null;return render()}
 try{if(u.email==AE)cur={uid:u.uid,admin:1,name:'Admin'};else{const s=await getDoc(doc(db,'users',u.uid));if(!s.exists())throw 0;cur={uid:u.uid,...s.data()}}
 await loadReps();if(cur.admin)await loadUsers()}catch(e){console.error(e);if(!cur){msg=t('bad');await signOut(auth);return}}render()});
 async function login(){const a=$('u').value.trim(),p=$('p').value;msg='';try{await signInWithEmailAndPassword(auth,a.includes('@')?a:a.toLowerCase()+'@staff.montecairo.com',p)}catch(e){msg=t('bad');render()}}
-const logout=()=>signOut(auth),go=x=>{tab=x;msg='';S.r=null;S.e=null;S.dr={};render()},setLang=()=>{L=L=='ar'?'en':'ar';localStorage.setItem('mc_l',L);render()},setTh=()=>{TH=TH=='dark'?'light':'dark';localStorage.setItem('mc_t',TH);render()};
+const logout=()=>signOut(auth),go=x=>{tab=x;msg='';S.r=null;S.e=null;S.dr={};if(x=='week'){const ds=AD('week');if(!ds.find(d=>d.id==S.d))S.d=ds[0].id;S.w??=fri();S.sc=null;render();wload();return}render()},setLang=()=>{L=L=='ar'?'en':'ar';localStorage.setItem('mc_l',L);render()},setTh=()=>{TH=TH=='dark'?'light':'dark';localStorage.setItem('mc_t',TH);render()};
 async function addUser(){const n=$('nn').value.trim(),u=$('nu').value.trim().toLowerCase(),p=$('np').value;if(!n||!u||!p)return;msg='';
 try{const a2=getAuth(initializeApp(C,'s'+Date.now())),c=await createUserWithEmailAndPassword(a2,u+'@staff.montecairo.com',p);await setDoc(doc(db,'users',c.user.uid),{name:n,username:u,perms:{}});await signOut(a2);await loadUsers()}catch(e){msg=t('uerr')}render()}
 async function delUser(i){await deleteDoc(doc(db,'users',users[i].uid));await loadUsers();render()}
@@ -76,7 +79,25 @@ try{if(was)await updateDoc(doc(db,'reports',was),{v,date,...ex,edited:serverTime
 S.dr={};S.e=null;await loadReps();if(was){tab='arch';S.r=was}msg=t('saved')+' ✓'}catch(e){msg=t('perr')}render();msg=''}
 function editReport(id){const r=reps.find(x=>x.id==id);S.dr={...r.v,date:r.date,from:r.from};S.e=id;S.d=r.dept;tab=sk(r);S.r=null;render()}
 async function delRep(id){if(!confirm('؟'))return;await deleteDoc(doc(db,'reports',id));await loadReps();S.r=null;render()}
-const toImg=()=>html2canvas($('sheet'),{scale:2,backgroundColor:getComputedStyle(document.body).backgroundColor}).then(c=>{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='report.png';a.click()});
+const toImg=(n='report')=>html2canvas($('sheet'),{scale:2,backgroundColor:getComputedStyle(document.body).backgroundColor}).then(c=>{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=n+'.png';a.click()});
+const DA=['الجمعة','السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'],DE=['Fri','Sat','Sun','Mon','Tue','Wed','Thu'];
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)},fri=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+2)%7);return ymd(d)},dm=s=>s.slice(8)+'/'+s.slice(5,7);
+const tm=v=>{const[h,m]=v.split(':');return h*60+ +m},hrs=c=>c.o||!c.f||!c.t?0:((tm(c.t)-tm(c.f)+1440)%1440)/60,h12=v=>{const[h,m]=v.split(':');return(h%12||12)+':'+m+' '+(h<12?(L=='ar'?'ص':'AM'):(L=='ar'?'م':'PM'))};
+const blank=()=>Array.from({length:7},()=>({f:'',t:'',o:0}));
+function sync(){S.st.forEach(n=>{if(!S.sc.rows.find(r=>r.n==n))S.sc.rows.push({n,c:blank()})})}
+async function loadWeek(){const d=S.d,w=S.w,[a,b]=await Promise.all([getDoc(doc(db,'staff',d)),getDoc(doc(db,'schedules',d+'_'+w))]);S.st=a.exists()?a.data().names||[]:[];S.sc={rows:b.exists()?b.data().rows||[]:[]};sync()}
+const wload=()=>loadWeek().then(render).catch(e=>{console.error(e);msg=t('perr');render();msg=''});
+const wnav=n=>{S.w=addD(S.w,n);S.sc=null;render();wload()},wset=(i,j,k,v)=>{S.sc.rows[i].c[j][k]=v;render()};
+async function saveWeek(){try{await setDoc(doc(db,'schedules',S.d+'_'+S.w),{dept:S.d,week:S.w,rows:S.sc.rows,uid:cur.uid,by:cur.name,updated:serverTimestamp()});msg=t('saved')+' ✓'}catch(e){msg=t('perr')}render();msg=''}
+async function copyPrev(){const b=await getDoc(doc(db,'schedules',S.d+'_'+addD(S.w,-7)));if(!b.exists())return;b.data().rows.forEach(p=>{const r=S.sc.rows.find(x=>x.n==p.n);if(r)r.c=p.c});render()}
+async function addStaff(){const n=$('sn').value.trim();if(!n||S.st.includes(n))return;try{S.st.push(n);await setDoc(doc(db,'staff',S.d),{names:S.st});sync()}catch(e){S.st.pop();msg=t('perr')}render();msg=''}
+async function delStaff(i){const n=S.st[i];S.st.splice(i,1);try{await setDoc(doc(db,'staff',S.d),{names:S.st});S.sc.rows=S.sc.rows.filter(r=>r.n!=n)}catch(e){S.st.splice(i,0,n);msg=t('perr')}render();msg=''}
+const xprint=()=>{S.x=1;render();window.print();S.x=0;render()},ximg=()=>{S.x=1;render();toImg('schedule-'+S.d+'-'+S.w).finally(()=>{S.x=0;render()})};
+function weekV(){if(!S.sc)return `<div class="card">${t('wait')}</div>`;const ds=AD('week'),ed=lv(S.d,'week')>=2&&!S.x,dy=L=='ar'?DA:DE,e7=addD(S.w,6);
+const cell=(c,i,j)=>ed?`<input type="time" value="${c.f}" ${c.o?'disabled':''} onchange="wset(${i},${j},'f',this.value)"><input type="time" value="${c.t}" ${c.o?'disabled':''} onchange="wset(${i},${j},'t',this.value)"><label class="ck"><input type="checkbox" ${c.o?'checked':''} onchange="wset(${i},${j},'o',this.checked?1:0)">${t('off')}</label>`:c.o?t('off'):c.f&&c.t?`<span dir="ltr">${h12(c.f)} – ${h12(c.t)}</span>`:'—';
+const top=S.x?'':`<div class="card np"><label>${t('dep')}</label><select onchange="S.d=this.value;S.sc=null;render();wload()">${ds.map(d=>`<option value="${d.id}" ${d.id==S.d?'selected':''}>${esc(dn(d))}</option>`).join('')}</select><p><button class="g" onclick="wnav(-7)">‹</button> <b>${dm(S.w)} → ${dm(e7)}</b> <button class="g" onclick="wnav(7)">›</button></p><p>${ed?`<button onclick="saveWeek()">${t('save')}</button> <button class="g" onclick="copyPrev()">${t('copy')}</button> `:''}<button onclick="ximg()">${t('img')}</button> <button onclick="xprint()">${t('print')}</button> <span class="ok">${msg}</span></p></div>`;
+const stf=ed?`<div class="card np"><h3>${t('staff')}</h3><div class="two"><input id="sn" placeholder="${t('nm')}" onkeydown="if(event.key=='Enter')addStaff()"><div><button onclick="addStaff()">${t('addst')}</button></div></div><p>${S.st.map((n,i)=>`<span class="chip" style="display:inline-block;width:auto;padding:2px 10px">${esc(n)} <button class="r" onclick="delStaff(${i})">✕</button></span>`).join(' ')}</p></div>`:'';
+return top+stf+`<div id="sheet" class="card wk"><h2>🏗 ${t('co')}</h2><h3>${t('week')} | ${esc(dn(DD(S.d)))}</h3><p>${t('wfrom')} ${dm(S.w)} ${t('wto')} ${dm(e7)}</p><div class="tw"><table><tr><th>${t('emp')}</th>${dy.map((x,j)=>`<th>${x}<br><small>${dm(addD(S.w,j))}</small></th>`).join('')}<th>${t('total')}</th></tr>${S.sc.rows.length?S.sc.rows.map((r,i)=>`<tr><td>${esc(r.n)}</td>${r.c.map((c,j)=>`<td>${cell(c,i,j)}</td>`).join('')}<td>${+r.c.reduce((a,c)=>a+hrs(c),0).toFixed(1)}</td></tr>`).join(''):`<tr><td colspan="9">${t('nost')}</td></tr>`}</table></div></div>`}
 function dashV(){const ds=AD('dash'),td=today(),mo=td.slice(0,7),ids=ds.map(d=>d.id),R=reps.filter(r=>ids.includes(r.dept));
 return `<div class="grid">${[[ds.length,'depts'],[R.filter(r=>r.t=='d'&&r.date==td).length,'td'],[R.filter(r=>r.t=='h'&&r.date.slice(0,7)==mo).length,'hm']].map(([n,k])=>`<div class="card stat"><b>${n}</b><span>${t(k)}</span></div>`).join('')}</div>
 <div class="grid">${ds.map(d=>{const x=reps.filter(r=>r.dept==d.id);return `<div class="card"><h3>${esc(dn(d))}</h3><p>${t('dn')}: <b>${x.filter(r=>r.t=='d').length}</b> · ${t('hn')}: <b>${x.filter(r=>r.t=='h').length}</b><br>${t('last')}: ${x[0]?.date||'—'}</p></div>`}).join('')}</div>`}
@@ -98,10 +119,10 @@ users.map((u,i)=>`<div class="card"><h3>${esc(u.name)} <small>(${esc(u.username)
 function render(){const h=document.documentElement;h.lang=L;h.dir=L=='ar'?'rtl':'ltr';h.dataset.t=TH;const a=$('app'),thb=`<button class="g" onclick="setTh()">${TH=='dark'?'☀️':'🌙'}</button>`;
 if(!cur){a.innerHTML=`<div class="login"><div style="font-size:40px">📊</div><h1>${t('co')}</h1><p>${t('loc')}</p><input id="u" dir="ltr" placeholder="${t('user')}" autocomplete="username"><input id="p" type="password" dir="ltr" placeholder="${t('pass')}" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"><div class="err">${msg}</div><button onclick="login()" style="width:100%">${t('enter')}</button><br><br><button class="g" onclick="setLang()">${t('lang')}</button> ${thb}</div>`;return}
 const tabs=TABS();if(!tabs.includes(tab))tab=tabs[0];
-const body=({dash:dashV,daily:()=>formV('d'),half:()=>formV('h'),arch:archV,users:usersV}[tab]||(()=>`<div class="card">${t('empty')}</div>`))();
+const body=({dash:dashV,week:weekV,daily:()=>formV('d'),half:()=>formV('h'),arch:archV,users:usersV}[tab]||(()=>`<div class="card">${t('empty')}</div>`))();
 a.innerHTML=`<header class="np"><div><b>🏗 ${t('co')}</b><small>${t('loc')} · ${esc(cur.name)}</small></div><div><button class="g" onclick="setLang()">${t('lang')}</button> ${thb} <button class="g" onclick="logout()">${t('out')} ⎋</button></div></header><nav class="np">${tabs.map(x=>`<button class="${tab==x?'on':''}" onclick="go('${x}')">${t(x)}</button>`).join('')}</nav><main>${body}</main><footer class="np">${t('by')}</footer>`}
 document.addEventListener('input',e=>{if(e.target.dataset.d!==undefined)S.dr[e.target.id]=e.target.value});
-Object.assign(window,{render,login,logout,go,setLang,setTh,addUser,delUser,setP,setAll,saveRep,editReport,delRep,toImg});
+Object.assign(window,{wload,wnav,wset,saveWeek,copyPrev,addStaff,delStaff,xprint,ximg,render,login,logout,go,setLang,setTh,addUser,delUser,setP,setAll,saveRep,editReport,delRep,toImg});
 </script>
 </body>
 </html>
