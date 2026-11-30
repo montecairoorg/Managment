@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-t="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فطرة | لوحة التحكم – Fetra Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root,[data-t=dark]{color-scheme:dark;--bg:#090d16;--card:#0f172a;--in:#020617;--line:#1e293b;--tx:#f1f5f9;--mut:#94a3b8;--gold:#f59e0b;--ok:#10b981;--bad:#ef4444;--btn:#0f172a}
+[data-t=light]{color-scheme:light;--bg:#f4f6fa;--card:#fff;--in:#f8fafc;--line:#dfe5ee;--tx:#0f172a;--mut:#64748b;--gold:#b45309;--ok:#047857;--bad:#dc2626;--btn:#fff}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.6 Cairo,'Segoe UI',Tahoma,sans-serif;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select,textarea{font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{width:100%;min-height:70px;resize:vertical}input,select{width:100%}
+button{cursor:pointer;background:var(--gold);color:var(--btn);font-weight:700;border:0;width:auto}button.g{background:var(--line);color:var(--tx)}button.r{background:transparent;color:var(--bad);padding:4px 8px}
+.login{max-width:380px;margin:12vh auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:18px;text-align:center}.login h1{color:var(--gold);font-size:20px;margin:6px 0}.login p{color:var(--mut);margin:2px 0 16px}.login input{margin-bottom:10px}
+.err{color:var(--bad);min-height:18px;font-size:12px}.ok{color:var(--ok)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--card);border-bottom:2px solid var(--gold);flex-wrap:wrap;position:sticky;top:0;z-index:5}header b{color:var(--gold)}header small{display:block;color:var(--mut)}
+nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--line)}nav button{background:var(--card);color:var(--mut);border:1px solid var(--line);white-space:nowrap}nav button.on{background:var(--gold);color:var(--btn)}
+main{padding:16px;max-width:1100px;margin:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.stat b{display:block;font-size:26px;color:var(--gold)}.stat span{color:var(--mut)}
+label{display:block;color:var(--mut);font-size:12px;margin:10px 0 4px}h2{margin:0 0 10px;font-size:17px}h3{margin:0 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.two{grid-template-columns:1fr}}
+.rep{border-inline-start:3px solid var(--gold);padding:6px 10px;margin:8px 0;background:var(--in);border-radius:8px;white-space:pre-wrap}
+.chip{display:block;width:100%;text-align:start;margin:6px 0;background:var(--in);border:1px solid var(--line);color:var(--tx);font-weight:400}.chip:hover{border-color:var(--gold)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:start;font-weight:400}th{font-weight:700}td select,th select{padding:4px 6px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
+@page{size:A4;margin:12mm}
+@media print{.np,header,nav,footer{display:none!important}body{background:#fff!important}#sheet{background:#fff!important;border:0!important}#sheet *{color:#000!important;background:transparent!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import {firebaseConfig as C,ADMIN_EMAIL as AE} from './config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,query,where,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const app=initializeApp(C),auth=getAuth(app),db=getFirestore(app);
+const DEPTS=[['dgm','نائب المدير العام','Deputy GM'],['rec','الاستقبال','Reception'],['hk','الإشراف الداخلي','Housekeeping'],['mnt','الصيانة','Maintenance'],['con','المتابعة والإنشاءات','Follow-up & Construction'],['it','الدعم الفني وتكنولوجيا المعلومات','IT & Technical Support'],['mkt','التسويق والمبيعات','Marketing & Sales'],['fin','الإدارة المالية','Finance'],['acc','قسم الحسابات','Accounts'],['pur','المشتريات والمخازن','Procurement & Stores'],['sec','الأمن','Security'],['hr','الموارد البشرية','Human Resources'],['leg','الشؤون القانونية','Legal Affairs']].map(a=>({id:a[0],n:[a[1],a[2]]}));
+const SEC=['dash','daily','half'],F={d:['works','obs','plan','notes'],h:['done','key','next','hobs','need']};
+const T={co:['شركة فطرة لإدارة المشروعات','Fetra Project Management'],loc:['مونت كايرو','Mont Cairo'],user:['اسم المستخدم أو الإيميل','Username or email'],pass:['كلمة المرور','Password'],enter:['دخول','Login'],bad:['بيانات الدخول غير صحيحة','Invalid credentials'],out:['خروج','Logout'],
+dash:['لوحة المؤشرات','Dashboard'],daily:['التقارير اليومية','Daily reports'],half:['التقارير النصف شهرية','Half-monthly reports'],arch:['أرشيف التقارير','Archive'],users:['المستخدمون والصلاحيات','Users & permissions'],
+dep:['القسم','Department'],date:['التاريخ','Date'],from:['من','From'],to:['إلى','To'],save:['حفظ التقرير','Save report'],saved:['تم الحفظ','Saved'],back:['رجوع','Back'],
+img:['🖼 حفظ كصورة','🖼 Save as image'],print:['🖨 طباعة / PDF','🖨 Print / PDF'],edit:['تعديل','Edit'],del:['حذف','Delete'],empty:['لا توجد بيانات','Nothing here'],lang:['English','العربية'],
+works:['الأعمال خلال اليوم',"Today's work"],obs:['العقبات','Obstacles'],plan:['خطة اليوم التالي',"Next day's plan"],notes:['ملاحظات','Notes'],
+done:['ما تم خلال الفترة','Completed'],key:['أهم الأعمال','Key works'],next:['خطة الفترة المقبلة','Next period plan'],hobs:['العقبات خلال الفترة السابقة','Past obstacles'],need:['الاحتياجات من الإدارة العليا','Needs from top management'],
+nm:['الاسم','Name'],un:['اسم الدخول','Username'],create:['إنشاء مستخدم','Create user'],uerr:['تعذّر الإنشاء: اسم الدخول مستخدم أو كلمة السر أقل من 6 حروف','Failed: username taken or password under 6 characters'],
+l0:['مخفي','Hidden'],l1:['عرض','View'],l2:['عرض وتعديل','View & edit'],all:['الكل','All'],hint:['الأرشيف يعرض التقارير حسب صلاحية التقارير اليومية والنصف شهرية.','The archive follows the daily and half-monthly permissions.'],
+depts:['الأقسام','Departments'],td:['تقارير اليوم',"Today's reports"],hm:['نصف شهرية هذا الشهر','Half-monthly this month'],dn:['يومي','Daily'],hn:['نصف شهري','Half-monthly'],last:['آخر تقرير','Last report'],
+wr:['كاتب التقرير','Author'],edited:['تم التعديل','Edited'],left:['متاح لك التعديل لمدة','You can edit for'],hrs:['ساعة','h'],perr:['لا تملك صلاحية هذا الإجراء','Not allowed'],
+by:['تصميم البرنامج: إدارة التكنولوجيا والمعلومات – خالد حلمي','Designed by IT Department – Khaled Helmy']};
+const S=window.S={d:null,r:null,a:'',e:null,dr:{}};
+let L=localStorage.getItem('mc_l')||'ar',TH=localStorage.getItem('mc_t')||'dark',cur=null,tab,reps=[],users=[],msg='';
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const t=k=>T[k][L=='ar'?0:1],dn=d=>d.n[L=='ar'?0:1],today=()=>new Date().toISOString().slice(0,10),sk=r=>r.t=='d'?'daily':'half',DD=id=>DEPTS.find(x=>x.id==id)||{n:['؟','?']};
+const lv=(d,s)=>cur.admin?2:(cur.perms?.[d]?.[s]||0),AD=s=>DEPTS.filter(d=>lv(d.id,s)>=1),W=k=>DEPTS.some(d=>lv(d.id,k)>=2);
+const TABS=()=>['dash','daily','half','arch','users'].filter(k=>k=='users'?cur.admin:k=='arch'?AD('daily').length+AD('half').length>0:k=='dash'?AD('dash').length>0:W(k));
+const canEdit=r=>cur.admin||(r.uid==cur.uid&&lv(r.dept,sk(r))>=2&&Date.now()-r.ms<864e5);
+async function loadReps(){const R=collection(db,'reports');const qs=cur.admin?[query(R)]:DEPTS.flatMap(d=>['d','h'].map(x=>[d.id,x])).filter(([d,x])=>lv(d,x=='d'?'daily':'half')>=1).map(([d,x])=>query(R,where('dept','==',d),where('t','==',x)));
+reps=(await Promise.all(qs.map(getDocs))).flatMap(s=>s.docs.map(x=>{const r=x.data();return{...r,id:x.id,ms:r.created?.toMillis?.()||Date.now()}}));reps.sort((a,b)=>b.date.localeCompare(a.date)||b.ms-a.ms)}
+async function loadUsers(){users=(await getDocs(collection(db,'users'))).docs.map(x=>({uid:x.id,...x.data()}))}
+onAuthStateChanged(auth,async u=>{if(!u){cur=null;return render()}
+try{if(u.email==AE)cur={uid:u.uid,admin:1,name:'Admin'};else{const s=await getDoc(doc(db,'users',u.uid));if(!s.exists())throw 0;cur={uid:u.uid,...s.data()}}
+await loadReps();if(cur.admin)await loadUsers()}catch(e){console.error(e);if(!cur){msg=t('bad');await signOut(auth);return}}render()});
+async function login(){const a=$('u').value.trim(),p=$('p').value;msg='';try{await signInWithEmailAndPassword(auth,a.includes('@')?a:a.toLowerCase()+'@staff.montecairo.com',p)}catch(e){msg=t('bad');render()}}
+const logout=()=>signOut(auth),go=x=>{tab=x;msg='';S.r=null;S.e=null;S.dr={};render()},setLang=()=>{L=L=='ar'?'en':'ar';localStorage.setItem('mc_l',L);render()},setTh=()=>{TH=TH=='dark'?'light':'dark';localStorage.setItem('mc_t',TH);render()};
+async function addUser(){const n=$('nn').value.trim(),u=$('nu').value.trim().toLowerCase(),p=$('np').value;if(!n||!u||!p)return;msg='';
+try{const a2=getAuth(initializeApp(C,'s'+Date.now())),c=await createUserWithEmailAndPassword(a2,u+'@staff.montecairo.com',p);await setDoc(doc(db,'users',c.user.uid),{name:n,username:u,perms:{}});await signOut(a2);await loadUsers()}catch(e){msg=t('uerr')}render()}
+async function delUser(i){await deleteDoc(doc(db,'users',users[i].uid));await loadUsers();render()}
+async function setP(i,d,s,v){const u=users[i];u.perms??={};(u.perms[d]??={})[s]=+v;await updateDoc(doc(db,'users',u.uid),{['perms.'+d+'.'+s]:+v})}
+async function setAll(i,s,v){if(v==='')return;const u=users[i],o={};u.perms??={};DEPTS.forEach(d=>{(u.perms[d.id]??={})[s]=+v;o['perms.'+d.id+'.'+s]=+v});await updateDoc(doc(db,'users',u.uid),o);render()}
+async function saveRep(ty){const v={};F[ty].forEach(x=>v[x]=S.dr[x]||'');if(!Object.values(v).join('').trim())return;const date=S.dr.date||today(),ex=ty=='h'?{from:S.dr.from||today()}:{},was=S.e;
+try{if(was)await updateDoc(doc(db,'reports',was),{v,date,...ex,edited:serverTimestamp()});else await addDoc(collection(db,'reports'),{t:ty,dept:S.d,date,...ex,v,uid:cur.uid,by:cur.name,created:serverTimestamp()});
+S.dr={};S.e=null;await loadReps();if(was){tab='arch';S.r=was}msg=t('saved')+' ✓'}catch(e){msg=t('perr')}render();msg=''}
+function editReport(id){const r=reps.find(x=>x.id==id);S.dr={...r.v,date:r.date,from:r.from};S.e=id;S.d=r.dept;tab=sk(r);S.r=null;render()}
+async function delRep(id){if(!confirm('؟'))return;await deleteDoc(doc(db,'reports',id));await loadReps();S.r=null;render()}
+const toImg=()=>html2canvas($('sheet'),{scale:2,backgroundColor:getComputedStyle(document.body).backgroundColor}).then(c=>{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='report.png';a.click()});
+function dashV(){const ds=AD('dash'),td=today(),mo=td.slice(0,7),ids=ds.map(d=>d.id),R=reps.filter(r=>ids.includes(r.dept));
+return `<div class="grid">${[[ds.length,'depts'],[R.filter(r=>r.t=='d'&&r.date==td).length,'td'],[R.filter(r=>r.t=='h'&&r.date.slice(0,7)==mo).length,'hm']].map(([n,k])=>`<div class="card stat"><b>${n}</b><span>${t(k)}</span></div>`).join('')}</div>
+<div class="grid">${ds.map(d=>{const x=reps.filter(r=>r.dept==d.id);return `<div class="card"><h3>${esc(dn(d))}</h3><p>${t('dn')}: <b>${x.filter(r=>r.t=='d').length}</b> · ${t('hn')}: <b>${x.filter(r=>r.t=='h').length}</b><br>${t('last')}: ${x[0]?.date||'—'}</p></div>`}).join('')}</div>`}
+function formV(ty){const k=ty=='d'?'daily':'half',ds=DEPTS.filter(d=>lv(d.id,k)>=2),e=S.e;if(!ds.find(d=>d.id==S.d))S.d=ds[0].id;
+return `<div class="card"><h2>${t(k)}${e?' — '+t('edit'):''}</h2><label>${t('dep')}</label><select ${e?'disabled':''} onchange="S.d=this.value;render()">${ds.map(d=>`<option value="${d.id}" ${d.id==S.d?'selected':''}>${esc(dn(d))}</option>`).join('')}</select>
+${ty=='d'?`<label>${t('date')}</label><input type="date" data-d id="date" value="${S.dr.date||today()}">`:`<div class="two"><div><label>${t('from')}</label><input type="date" data-d id="from" value="${S.dr.from||today()}"></div><div><label>${t('to')}</label><input type="date" data-d id="date" value="${S.dr.date||today()}"></div></div>`}
+${F[ty].map(x=>`<label>${t(x)}</label><textarea data-d id="${x}">${esc(S.dr[x]||'')}</textarea>`).join('')}
+<p><button onclick="saveRep('${ty}')">${t('save')}</button> ${e?`<button class="g" onclick="S.e=null;S.dr={};render()">${t('back')}</button>`:''} <span class="ok">${msg}</span></p></div>`}
+function repV(r){const rem=r.uid==cur.uid&&!cur.admin?Math.ceil((864e5-(Date.now()-r.ms))/36e5):0;
+return `<div class="np" style="margin-bottom:10px"><button class="g" onclick="S.r=null;render()">← ${t('back')}</button> <button onclick="toImg()">${t('img')}</button> <button onclick="window.print()">${t('print')}</button> ${canEdit(r)?`<button onclick="editReport('${r.id}')">${t('edit')}</button>`:''} ${cur.admin?`<button class="r" onclick="delRep('${r.id}')">${t('del')}</button>`:''}</div>
+${rem>0?`<p class="np ok">${t('left')} ${rem} ${t('hrs')}</p>`:''}
+<div id="sheet" class="card"><h2>🏗 ${t('co')}</h2><h3>${t(sk(r))} | ${esc(dn(DD(r.dept)))}</h3><p>${t('wr')}: ${esc(r.by)} · ${t('date')}: ${r.t=='h'?r.from+' → ':''}${r.date}${r.edited?' · '+t('edited'):''}</p>${F[r.t].map(x=>`<div class="rep"><b>${t(x)}</b>\n${esc(r.v?.[x])}</div>`).join('')}</div>`}
+function archV(){const r=S.r&&reps.find(x=>x.id==S.r);if(r)return repV(r);const l=reps.filter(x=>!S.a||x.dept==S.a);
+return `<div class="card"><label>${t('dep')}</label><select onchange="S.a=this.value;render()"><option value="">${t('all')}</option>${[...new Set(reps.map(x=>x.dept))].map(id=>`<option value="${id}" ${id==S.a?'selected':''}>${esc(dn(DD(id)))}</option>`).join('')}</select>
+${l.length?l.map(x=>`<button class="chip" onclick="S.r='${x.id}';render()">${x.t=='d'?'📄':'🗓'} ${esc(dn(DD(x.dept)))} · ${x.t=='h'?x.from+' → ':''}${x.date}</button>`).join(''):`<p>${t('empty')}</p>`}</div>`}
+function usersV(){const ls=[0,1,2],sel=(f,v)=>`<select onchange="${f}">${ls.map(k=>`<option value="${k}" ${k==v?'selected':''}>${t('l'+k)}</option>`).join('')}</select>`;
+return `<div class="card"><h2>${t('users')}</h2><div class="two"><div><label>${t('nm')}</label><input id="nn"></div><div><label>${t('un')}</label><input id="nu" dir="ltr"></div></div><label>${t('pass')}</label><input id="np" dir="ltr"><p><button onclick="addUser()">${t('create')}</button> <span class="err">${msg}</span></p><small>${t('hint')}</small></div>`+
+users.map((u,i)=>`<div class="card"><h3>${esc(u.name)} <small>(${esc(u.username)})</small> <button class="r" onclick="delUser(${i})">${t('del')}</button></h3><div class="tw"><table><tr><th>${t('dep')}</th>${SEC.map(s=>`<th>${t(s)}<br><select onchange="setAll(${i},'${s}',this.value)"><option value="">${t('all')}…</option>${ls.map(k=>`<option value="${k}">${t('l'+k)}</option>`).join('')}</select></th>`).join('')}</tr>${DEPTS.map(d=>`<tr><td>${esc(dn(d))}</td>${SEC.map(s=>`<td>${sel(`setP(${i},'${d.id}','${s}',this.value)`,u.perms?.[d.id]?.[s]||0)}</td>`).join('')}</tr>`).join('')}</table></div></div>`).join('')}
+function render(){const h=document.documentElement;h.lang=L;h.dir=L=='ar'?'rtl':'ltr';h.dataset.t=TH;const a=$('app'),thb=`<button class="g" onclick="setTh()">${TH=='dark'?'☀️':'🌙'}</button>`;
+if(!cur){a.innerHTML=`<div class="login"><div style="font-size:40px">📊</div><h1>${t('co')}</h1><p>${t('loc')}</p><input id="u" dir="ltr" placeholder="${t('user')}" autocomplete="username"><input id="p" type="password" dir="ltr" placeholder="${t('pass')}" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"><div class="err">${msg}</div><button onclick="login()" style="width:100%">${t('enter')}</button><br><br><button class="g" onclick="setLang()">${t('lang')}</button> ${thb}</div>`;return}
+const tabs=TABS();if(!tabs.includes(tab))tab=tabs[0];
+const body=({dash:dashV,daily:()=>formV('d'),half:()=>formV('h'),arch:archV,users:usersV}[tab]||(()=>`<div class="card">${t('empty')}</div>`))();
+a.innerHTML=`<header class="np"><div><b>🏗 ${t('co')}</b><small>${t('loc')} · ${esc(cur.name)}</small></div><div><button class="g" onclick="setLang()">${t('lang')}</button> ${thb} <button class="g" onclick="logout()">${t('out')} ⎋</button></div></header><nav class="np">${tabs.map(x=>`<button class="${tab==x?'on':''}" onclick="go('${x}')">${t(x)}</button>`).join('')}</nav><main>${body}</main><footer class="np">${t('by')}</footer>`}
+document.addEventListener('input',e=>{if(e.target.dataset.d!==undefined)S.dr[e.target.id]=e.target.value});
+Object.assign(window,{render,login,logout,go,setLang,setTh,addUser,delUser,setP,setAll,saveRep,editReport,delRep,toImg});
+</script>
+</body>
+</html>
