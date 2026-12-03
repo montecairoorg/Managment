@@ -28,6 +28,7 @@ label{display:block;color:var(--mut);font-size:12px;margin:10px 0 4px}h2{margin:
 td input[type=time]{width:112px;padding:4px}.ck{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mut);margin:2px 0 0}.ck input{width:auto}
 .lg{height:38px;background:#fff;border-radius:8px;padding:3px;vertical-align:middle}.xp .tw{overflow:visible}.xp #sheet{width:max-content;max-width:none}
 .tl{margin:5px 0 1px;font-size:11px}.tv{white-space:nowrap;line-height:1.5}.tv span{color:var(--mut);font-size:11px;margin-inline-end:4px}td input:not([type=time]){min-width:110px}
+.pf{border:0;padding:0;margin:0;min-width:0}.pf:disabled input,.pf:disabled select,.pf:disabled textarea,.pf:disabled button{opacity:.7;cursor:not-allowed}
 .pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}.pg label,.pr label{margin:0}
 .pb{border:1px solid var(--line);border-radius:12px;padding:12px}.pb h2{margin-bottom:6px}.prp{margin-top:10px}.prp summary,details.card summary{cursor:pointer;font-weight:700}
 .pres{margin-top:10px;padding:10px;border-radius:8px;background:var(--in);border-inline-start:3px solid var(--gold)}.pres b.big{font-size:26px;color:var(--gold)}
@@ -69,7 +70,8 @@ let L=localStorage.getItem('mc_l')||'ar',TH=localStorage.getItem('mc_t')||'dark'
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const t=k=>T[k][L=='ar'?0:1],dn=d=>d.n[L=='ar'?0:1],today=()=>new Date().toISOString().slice(0,10),sk=r=>r.t=='d'?'daily':'half',DD=id=>DEPTS.find(x=>x.id==id)||{n:['؟','?']};
 const lv=(d,s)=>cur.admin?2:(cur.perms?.[d]?.[s]||0),AD=s=>DEPTS.filter(d=>lv(d.id,s)>=1),W=k=>DEPTS.some(d=>lv(d.id,k)>=2);
-const TABS=()=>['dash','daily','half','week','sarch','arch','dset','price','log','users','pw'].filter(k=>k=='pw'?true:k=='users'||k=='log'||k=='price'?cur.admin:k=='arch'?AD('daily').length+AD('half').length>0:k=='dash'||k=='week'?AD(k).length>0:k=='sarch'?AD('week').length>0:W(k=='dset'?'week':k));
+const lvP=()=>cur.admin?2:(+cur.price||0);
+const TABS=()=>['dash','daily','half','week','sarch','arch','dset','price','log','users','pw'].filter(k=>k=='pw'?true:k=='users'||k=='log'?cur.admin:k=='price'?lvP()>=1:k=='arch'?AD('daily').length+AD('half').length>0:k=='dash'||k=='week'?AD(k).length>0:k=='sarch'?AD('week').length>0:W(k=='dset'?'week':k));
 const canEdit=r=>cur.admin||(r.uid==cur.uid&&lv(r.dept,sk(r))>=2&&Date.now()-r.ms<864e5);
 async function loadReps(){const R=collection(db,'reports');const qs=cur.admin?[query(R)]:DEPTS.flatMap(d=>['d','h'].map(x=>[d.id,x])).filter(([d,x])=>lv(d,x=='d'?'daily':'half')>=1).map(([d,x])=>query(R,where('dept','==',d),where('t','==',x)));
 reps=(await Promise.all(qs.map(getDocs))).flatMap(s=>s.docs.map(x=>{const r=x.data();return{...r,id:x.id,ms:r.created?.toMillis?.()||Date.now()}}));reps.sort((a,b)=>b.date.localeCompare(a.date)||b.ms-a.ms)}
@@ -81,6 +83,7 @@ async function login(){const a=$('u').value.trim(),p=$('p').value;msg='';try{awa
 const logout=()=>signOut(auth),go=x=>{tab=x;msg='';S.pm=null;S.r=null;S.e=null;S.dr={};S.pv=0;S.v=0;if(x=='week'||x=='dset'){const q=DEPTS.filter(d=>lv(d.id,'week')>=(x=='dset'?2:1));if(!q.find(d=>d.id==S.d))S.d=q[0].id;S.w??=fri();S.sc=null;S.st=null;render();x=='week'?wload():loadStaff().then(render);return}render();if(x=='sarch')loadScheds().then(render);if(x=='log')loadLogs().then(render).catch(()=>render());if(x=='price')prLoad().then(c=>{if(c&&tab=='price')prMount()})},setLang=()=>{L=L=='ar'?'en':'ar';localStorage.setItem('mc_l',L);render()},setTh=()=>{TH=TH=='dark'?'light':'dark';localStorage.setItem('mc_t',TH);render()};
 async function addUser(){const n=$('nn').value.trim(),u=$('nu').value.trim().toLowerCase(),p=$('np').value;if(!n||!u||!p)return;msg='';
 try{const a2=getAuth(initializeApp(C,'s'+Date.now())),c=await createUserWithEmailAndPassword(a2,u+'@staff.montecairo.com',p);await setDoc(doc(db,'users',c.user.uid),{name:n,username:u,perms:{}});await signOut(a2);lg('إنشاء مستخدم '+u);await loadUsers()}catch(e){msg=t('uerr')}render()}
+async function setPrice(i,v){const u=users[i];lg('تغيير صلاحية تسعير الغرف '+u.username+' ('+v+')');u.price=+v;await updateDoc(doc(db,'users',u.uid),{price:+v})}
 async function delUser(i){lg('حذف مستخدم '+users[i].username);await deleteDoc(doc(db,'users',users[i].uid));await loadUsers();render()}
 async function setP(i,d,s,v){const u=users[i];lg('تغيير صلاحية '+u.username+' ('+s+'='+v+')',d);u.perms??={};(u.perms[d]??={})[s]=+v;await updateDoc(doc(db,'users',u.uid),{['perms.'+d+'.'+s]:+v})}
 async function setAll(i,s,v){if(v==='')return;const u=users[i],o={};lg('تغيير صلاحية '+u.username+' ('+s+'='+v+') لكل الأقسام');u.perms??={};DEPTS.forEach(d=>{(u.perms[d.id]??={})[s]=+v;o['perms.'+d.id+'.'+s]=+v});await updateDoc(doc(db,'users',u.uid),o);render()}
@@ -141,8 +144,8 @@ return `<div class="card"><label>${t('dep')}</label><select onchange="S.a=this.v
 ${l.length?l.map(x=>`<button class="chip" onclick="S.r='${x.id}';render()">${x.t=='d'?'📄':'🗓'} ${esc(dn(DD(x.dept)))} · ${x.t=='h'?x.from+' → ':''}${x.date}</button>`).join(''):`<p>${t('empty')}</p>`}</div>`}
 function usersV(){const ls=[0,1,2],sel=(f,v)=>`<select onchange="${f}">${ls.map(k=>`<option value="${k}" ${k==v?'selected':''}>${t('l'+k)}</option>`).join('')}</select>`;
 return `<div class="card"><h2>${t('users')}</h2><div class="two"><div><label>${t('nm')}</label><input id="nn"></div><div><label>${t('un')}</label><input id="nu" dir="ltr"></div></div><label>${t('pass')}</label><input id="np" dir="ltr"><p><button onclick="addUser()">${t('create')}</button> <span class="err">${msg}</span></p><small>${t('hint')}</small></div>`+
-users.map((u,i)=>`<div class="card"><h3>${esc(u.name)} <small>(${esc(u.username)})</small> <button class="r" onclick="delUser(${i})">${t('del')}</button></h3><div class="tw"><table><tr><th>${t('dep')}</th>${SEC.map(s=>`<th>${t(s)}<br><select onchange="setAll(${i},'${s}',this.value)"><option value="">${t('all')}…</option>${ls.map(k=>`<option value="${k}">${t('l'+k)}</option>`).join('')}</select></th>`).join('')}</tr>${DEPTS.map(d=>`<tr><td>${esc(dn(d))}</td>${SEC.map(s=>`<td>${sel(`setP(${i},'${d.id}','${s}',this.value)`,u.perms?.[d.id]?.[s]||0)}</td>`).join('')}</tr>`).join('')}</table></div></div>`).join('')}
-/* ===== تبويب تسعير الغرف (للأدمن فقط) ===== */
+users.map((u,i)=>`<div class="card"><h3>${esc(u.name)} <small>(${esc(u.username)})</small> <button class="r" onclick="delUser(${i})">${t('del')}</button></h3><div class="tw"><table><tr><th>${t('dep')}</th>${SEC.map(s=>`<th>${t(s)}<br><select onchange="setAll(${i},'${s}',this.value)"><option value="">${t('all')}…</option>${ls.map(k=>`<option value="${k}">${t('l'+k)}</option>`).join('')}</select></th>`).join('')}</tr>${DEPTS.map(d=>`<tr><td>${esc(dn(d))}</td>${SEC.map(s=>`<td>${sel(`setP(${i},'${d.id}','${s}',this.value)`,u.perms?.[d.id]?.[s]||0)}</td>`).join('')}</tr>`).join('')}</table></div><label>${t('price')}</label>${sel(`setPrice(${i},this.value)`,u.price||0)}</div>`).join('')}
+/* ===== تبويب تسعير الغرف (صلاحية: 0 مخفي / 1 عرض / 2 عرض وتعديل) ===== */
 const prDef=()=>({
  rooms:[["One Bedroom Ground",3,2725],["One Bedroom Superior",2,2625],["Two Bedrooms",6,2725],["Three Bed Room",1,4425],["Duplex Ground",2,3150],["Suite",18,3250],["Superior One Bedroom Pool View",2,3250],["Two Bedrooms Deluxe",2,4100],["Studio",2,2375],["Two Bedrooms Pool View",4,4200],["One Bedroom Superior Deluxe",4,3150]],
  sites:[["Booking.com",15],["Expedia",18],["Agoda",17]],
@@ -161,12 +164,12 @@ function prSave(){
  clearTimeout(prT);prT=setTimeout(prPush,1200);
 }
 async function prPush(){
- if(!cur?.admin||!prLoaded)return;
+ if(!cur||lvP()<2||!prLoaded)return;
  try{await setDoc(doc(db,'settings','pricing'),{data:JSON.stringify(PS),by:cur.name,updated:serverTimestamp()});prStatus('✓ تم الحفظ')}
  catch(e){console.error(e);prStatus('محفوظ على هذا الجهاز فقط (حدّث Rules في Firebase)')}
 }
 async function prLoad(){
- if(prLoaded||!cur?.admin)return false;
+ if(prLoaded||!cur||lvP()<1)return false;
  try{
   const s=await getDoc(doc(db,'settings','pricing'));
   if(s.exists()){PS=Object.assign(prDef(),JSON.parse(s.data().data));try{localStorage.setItem('rp-tool-4',JSON.stringify(PS))}catch(e){}return true}
@@ -288,12 +291,13 @@ function prMount(){
  });
  $('pr-n').value=PS.n||1;$('pr-n').oninput=()=>{PS.n=+$('pr-n').value;prGo(1)};
  prRules();prRooms();prSites();prGo();
+ if(lvP()<2)prStatus('عرض فقط');
 }
-const priceV=()=>`<div class="card"><h2>${t('price')} <small id="pr-st" class="pd"></small></h2><p class="pd">الصق تقرير الحجوزات واكتب الإشغال المستهدف. لو إنت ماشي زي المطلوب السعر قريب من الـ Basic، ولو متأخر السعر ينزل. سعر كل موقع = السعر المباشر ÷ (1 − العمولة).</p><div class="two" id="pr-boxes"></div></div>
+const priceV=()=>`<fieldset class="pf"${lvP()<2?' disabled':''}><div class="card"><h2>${t('price')} <small id="pr-st" class="pd"></small></h2><p class="pd">الصق تقرير الحجوزات واكتب الإشغال المستهدف. لو إنت ماشي زي المطلوب السعر قريب من الـ Basic، ولو متأخر السعر ينزل. سعر كل موقع = السعر المباشر ÷ (1 − العمولة).</p><div class="two" id="pr-boxes"></div></div></fieldset>
 <div class="card"><div class="pr" style="align-items:end"><button id="pr-t-m" onclick="prTab('m')">الشهر القادم</button><button id="pr-t-w" class="g" onclick="prTab('w')">الأسبوع القادم</button><label style="min-width:170px">مدة الإقامة<select id="pr-n"><option value="1">1 إلى 2 ليلة</option><option value="3">3 إلى 6 ليالي</option><option value="7">7 إلى 13 ليلة</option><option value="14">14 إلى 29 ليلة</option><option value="30">30 ليلة</option></select></label></div><p class="pd" id="pr-cap"></p><div class="tw"><table class="ptb" id="pr-tb"></table></div></div>
-<div class="card"><h2>أنواع الغرف</h2><p class="pd">الاسم، عدد الغرف، والسعر الأساسي (Basic). عدّل أي حاجة أو ضيف نوع جديد.</p><div id="pr-rooms"></div><button class="g" onclick="prAddRoom()">+ إضافة نوع غرفة</button> <span class="pd" id="pr-tot"></span></div>
+<fieldset class="pf"${lvP()<2?' disabled':''}><div class="card"><h2>أنواع الغرف</h2><p class="pd">الاسم، عدد الغرف، والسعر الأساسي (Basic). عدّل أي حاجة أو ضيف نوع جديد.</p><div id="pr-rooms"></div><button class="g" onclick="prAddRoom()">+ إضافة نوع غرفة</button> <span class="pd" id="pr-tot"></span></div>
 <div class="card"><h2>المواقع والعمولات</h2><div id="pr-sites"></div><button class="g" onclick="prAddSite()">+ إضافة موقع</button></div>
-<details class="card"><summary style="cursor:pointer;font-weight:700">القواعد</summary><div id="pr-rules" style="margin-top:10px"></div></details>`;
+<details class="card"><summary style="cursor:pointer;font-weight:700">القواعد</summary><div id="pr-rules" style="margin-top:10px"></div></details></fieldset>`;
 
 function render(){const h=document.documentElement;h.lang=L;h.dir=L=='ar'?'rtl':'ltr';h.dataset.t=TH;document.body.classList.toggle('xp',!!S.x);const a=$('app'),thb=`<button class="g" onclick="setTh()">${TH=='dark'?'☀️':'🌙'}</button>`;
 if(!cur){a.innerHTML=`<div class="login"><img class="lg" style="height:70px" src="${LOGO}"><h1>${t('co')}</h1><p>${t('loc')}</p><input id="u" dir="ltr" placeholder="${t('user')}" autocomplete="username"><input id="p" type="password" dir="ltr" placeholder="${t('pass')}" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"><div class="err">${msg}</div><button onclick="login()" style="width:100%">${t('enter')}</button><br><br><button class="g" onclick="setLang()">${t('lang')}</button> ${thb}</div>`;return}
@@ -301,7 +305,7 @@ const tabs=TABS();if(!tabs.includes(tab))tab=tabs[0];
 const body=({dash:dashV,week:weekV,sarch:sarchV,dset:dsetV,log:logV,daily:()=>S.pv?pvV('d'):formV('d'),half:()=>S.pv?pvV('h'):formV('h'),arch:archV,users:usersV,pw:pwV,price:priceV}[tab]||(()=>`<div class="card">${t('empty')}</div>`))();
 a.innerHTML=`<header class="np"><div><b><img class="lg" src="${LOGO}"> ${t('co')}</b><small>${t('loc')} · ${esc(cur.name)}</small></div><div>${cur.admin?`<button class="g" onclick="backup()">💾 ${t('bk')}</button> `:''}<button class="g" onclick="setLang()">${t('lang')}</button> ${thb} <button class="g" onclick="logout()">${t('out')} ⎋</button></div></header><nav class="np">${tabs.map(x=>`<button class="${tab==x?'on':''}" onclick="go('${x}')">${t(x)}</button>`).join('')}</nav><main>${body}</main><footer class="np">${t('by')}</footer>`;if(tab=='price')prMount()}
 document.addEventListener('input',e=>{if(e.target.dataset.d!==undefined)S.dr[e.target.id]=e.target.value});
-Object.assign(window,{prSet,prTab,prAddRoom,prDelRoom,prAddSite,prDelSite,delWeek,delLogs,wname,mvRow,chPw,wload,wnav,wset,saveWeek,addRow,delRow,addStaff,delStaff,xprint,ximg,pprint,backup,openSch,loadStaff,render,login,logout,go,setLang,setTh,addUser,delUser,setP,setAll,saveRep,editReport,delRep,toImg});
+Object.assign(window,{setPrice,prSet,prTab,prAddRoom,prDelRoom,prAddSite,prDelSite,delWeek,delLogs,wname,mvRow,chPw,wload,wnav,wset,saveWeek,addRow,delRow,addStaff,delStaff,xprint,ximg,pprint,backup,openSch,loadStaff,render,login,logout,go,setLang,setTh,addUser,delUser,setP,setAll,saveRep,editReport,delRep,toImg});
 </script>
 </body>
 </html>
