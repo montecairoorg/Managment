@@ -28,6 +28,13 @@ label{display:block;color:var(--mut);font-size:12px;margin:10px 0 4px}h2{margin:
 td input[type=time]{width:112px;padding:4px}.ck{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mut);margin:2px 0 0}.ck input{width:auto}
 .lg{height:38px;background:#fff;border-radius:8px;padding:3px;vertical-align:middle}.xp .tw{overflow:visible}.xp #sheet{width:max-content;max-width:none}
 .tl{margin:5px 0 1px;font-size:11px}.tv{white-space:nowrap;line-height:1.5}.tv span{color:var(--mut);font-size:11px;margin-inline-end:4px}td input:not([type=time]){min-width:110px}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}.pg label,.pr label{margin:0}
+.pb{border:1px solid var(--line);border-radius:12px;padding:12px}.pb h2{margin-bottom:6px}.prp{margin-top:10px}.prp summary,details.card summary{cursor:pointer;font-weight:700}
+.pres{margin-top:10px;padding:10px;border-radius:8px;background:var(--in);border-inline-start:3px solid var(--gold)}.pres b.big{font-size:26px;color:var(--gold)}
+.pd{color:var(--mut);font-size:12px}.pwn{color:var(--gold)}.pbad{color:var(--bad)}
+.pr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.pr input{width:84px}.pr input.w{width:200px}
+.ptb{white-space:nowrap}.ptb td,.ptb th{text-align:center;padding:8px 10px}.ptb th{background:var(--in)}.ptb td.pp{font-weight:700;font-size:16px}
+#pr-tb td:first-child,#pr-tb th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--card)}#pr-tb th:first-child{background:var(--in)}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 @page{size:A4;margin:12mm}
 @media print{.np,header,nav,footer{display:none!important}body{background:#fff!important}#sheet{background:#fff!important;border:0!important}#sheet *{color:#000!important;background:transparent!important}}
@@ -54,6 +61,7 @@ l0:['مخفي','Hidden'],l1:['عرض','View'],l2:['عرض وتعديل','View & 
 depts:['الأقسام','Departments'],td:['تقارير اليوم',"Today's reports"],hm:['نصف شهرية هذا الشهر','Half-monthly this month'],dn:['يومي','Daily'],hn:['نصف شهري','Half-monthly'],last:['آخر تقرير','Last report'],
 wr:['كاتب التقرير','Author'],edited:['تم التعديل','Edited'],left:['متاح لك التعديل لمدة','You can edit for'],hrs:['ساعة','h'],perr:['لا تملك صلاحية هذا الإجراء','Not allowed'],
 week:['الجدول الأسبوعي','Weekly schedule'],staff:['موظفو القسم','Department staff'],addst:['إضافة موظف','Add employee'],total:['الإجمالي (ساعة)','Total (h)'],off:['إجازة','Off'],emp:['الموظف','Employee'],copy:['نسخ من الأسبوع السابق','Copy last week'],nost:['أضف موظفي القسم من إعدادات القسم أولاً','Add staff in department settings first'],sarch:['أرشيف الجداول','Schedules archive'],dset:['إعدادات القسم','Department settings'],log:['سجل النشاط','Activity log'],pv:['عرض التقرير','Preview report'],vw:['عرض الجدول','View schedule'],o0:['حضور وانصراف','In / Out'],o1:['راحة أسبوعية','Weekly rest'],o2:['إجازة سنوية','Annual leave'],addr:['إضافة للجدول','Add to table'],pick:['اختر موظفاً','Pick an employee'],bk:['نسخة احتياطية','Backup'],eb:['آخر تحديث بواسطة','Last updated by'],wfrom:['من الجمعة','From Fri'],wto:['إلى الخميس','to Thu'],wait:['جارٍ التحميل…','Loading…'],tin:['حضور','In'],tout:['انصراف','Out'],pw:['تغيير كلمة المرور','Change password'],pw0:['كلمة المرور الحالية','Current password'],pw1:['كلمة المرور الجديدة','New password'],pw2:['تأكيد كلمة المرور الجديدة','Confirm new password'],pws:['حفظ كلمة المرور','Save password'],pw6:['كلمة المرور الجديدة يجب ألا تقل عن 6 حروف','New password must be at least 6 characters'],pwm:['تأكيد كلمة المرور غير مطابق','Passwords do not match'],pwbad:['كلمة المرور الحالية غير صحيحة','Current password is incorrect'],pwok:['تم تغيير كلمة المرور بنجاح','Password changed successfully'],lm0:['حسب الوقت','By time'],lm1:['حسب المستخدم','By user'],lmd:['طريقة العرض','View'],lmu:['المستخدم','User'],lall:['كل المستخدمين','All users'],dw:['🗑 حذف هذا الجدول','🗑 Delete this schedule'],dwc:['حذف جدول هذا الأسبوع نهائياً؟','Permanently delete this week\'s schedule?'],dwd:['تم حذف الجدول','Schedule deleted'],ldh:['حذف السجلات بتاريخ محدد','Delete log entries by date'],lfr:['من تاريخ','From'],lto:['إلى تاريخ','To'],ldb:['🗑 حذف السجلات في هذه الفترة','🗑 Delete entries in this range'],ldc:['سيتم حذف عدد من السجلات نهائياً:','This will permanently delete entries:'],ldn:['تم حذف','Deleted'],ldbad:['حدد تاريخ البداية والنهاية بشكل صحيح','Pick a valid start and end date'],
+price:['تسعير الغرف','Room pricing'],
 by:['تصميم البرنامج: إدارة التكنولوجيا والمعلومات – خالد حلمي','Designed by IT Department – Khaled Helmy']};
 const LOGO='data:image/png;base64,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';
 const S=window.S={d:null,r:null,a:'',e:null,dr:{}};
@@ -61,7 +69,7 @@ let L=localStorage.getItem('mc_l')||'ar',TH=localStorage.getItem('mc_t')||'dark'
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const t=k=>T[k][L=='ar'?0:1],dn=d=>d.n[L=='ar'?0:1],today=()=>new Date().toISOString().slice(0,10),sk=r=>r.t=='d'?'daily':'half',DD=id=>DEPTS.find(x=>x.id==id)||{n:['؟','?']};
 const lv=(d,s)=>cur.admin?2:(cur.perms?.[d]?.[s]||0),AD=s=>DEPTS.filter(d=>lv(d.id,s)>=1),W=k=>DEPTS.some(d=>lv(d.id,k)>=2);
-const TABS=()=>['dash','daily','half','week','sarch','arch','dset','log','users','pw'].filter(k=>k=='pw'?true:k=='users'||k=='log'?cur.admin:k=='arch'?AD('daily').length+AD('half').length>0:k=='dash'||k=='week'?AD(k).length>0:k=='sarch'?AD('week').length>0:W(k=='dset'?'week':k));
+const TABS=()=>['dash','daily','half','week','sarch','arch','dset','price','log','users','pw'].filter(k=>k=='pw'?true:k=='users'||k=='log'||k=='price'?cur.admin:k=='arch'?AD('daily').length+AD('half').length>0:k=='dash'||k=='week'?AD(k).length>0:k=='sarch'?AD('week').length>0:W(k=='dset'?'week':k));
 const canEdit=r=>cur.admin||(r.uid==cur.uid&&lv(r.dept,sk(r))>=2&&Date.now()-r.ms<864e5);
 async function loadReps(){const R=collection(db,'reports');const qs=cur.admin?[query(R)]:DEPTS.flatMap(d=>['d','h'].map(x=>[d.id,x])).filter(([d,x])=>lv(d,x=='d'?'daily':'half')>=1).map(([d,x])=>query(R,where('dept','==',d),where('t','==',x)));
 reps=(await Promise.all(qs.map(getDocs))).flatMap(s=>s.docs.map(x=>{const r=x.data();return{...r,id:x.id,ms:r.created?.toMillis?.()||Date.now()}}));reps.sort((a,b)=>b.date.localeCompare(a.date)||b.ms-a.ms)}
@@ -70,7 +78,7 @@ onAuthStateChanged(auth,async u=>{if(!u){cur=null;return render()}
 try{if(u.email==AE)cur={uid:u.uid,admin:1,name:'Admin'};else{const s=await getDoc(doc(db,'users',u.uid));if(!s.exists())throw 0;cur={uid:u.uid,...s.data()}}
 await loadReps();if(cur.admin)await loadUsers()}catch(e){console.error(e);if(!cur){msg=t('bad');await signOut(auth);return}}render()});
 async function login(){const a=$('u').value.trim(),p=$('p').value;msg='';try{await signInWithEmailAndPassword(auth,a.includes('@')?a:a.toLowerCase()+'@staff.montecairo.com',p)}catch(e){msg=t('bad');render()}}
-const logout=()=>signOut(auth),go=x=>{tab=x;msg='';S.pm=null;S.r=null;S.e=null;S.dr={};S.pv=0;S.v=0;if(x=='week'||x=='dset'){const q=DEPTS.filter(d=>lv(d.id,'week')>=(x=='dset'?2:1));if(!q.find(d=>d.id==S.d))S.d=q[0].id;S.w??=fri();S.sc=null;S.st=null;render();x=='week'?wload():loadStaff().then(render);return}render();if(x=='sarch')loadScheds().then(render);if(x=='log')loadLogs().then(render).catch(()=>render())},setLang=()=>{L=L=='ar'?'en':'ar';localStorage.setItem('mc_l',L);render()},setTh=()=>{TH=TH=='dark'?'light':'dark';localStorage.setItem('mc_t',TH);render()};
+const logout=()=>signOut(auth),go=x=>{tab=x;msg='';S.pm=null;S.r=null;S.e=null;S.dr={};S.pv=0;S.v=0;if(x=='week'||x=='dset'){const q=DEPTS.filter(d=>lv(d.id,'week')>=(x=='dset'?2:1));if(!q.find(d=>d.id==S.d))S.d=q[0].id;S.w??=fri();S.sc=null;S.st=null;render();x=='week'?wload():loadStaff().then(render);return}render();if(x=='sarch')loadScheds().then(render);if(x=='log')loadLogs().then(render).catch(()=>render());if(x=='price')prLoad().then(c=>{if(c&&tab=='price')prMount()})},setLang=()=>{L=L=='ar'?'en':'ar';localStorage.setItem('mc_l',L);render()},setTh=()=>{TH=TH=='dark'?'light':'dark';localStorage.setItem('mc_t',TH);render()};
 async function addUser(){const n=$('nn').value.trim(),u=$('nu').value.trim().toLowerCase(),p=$('np').value;if(!n||!u||!p)return;msg='';
 try{const a2=getAuth(initializeApp(C,'s'+Date.now())),c=await createUserWithEmailAndPassword(a2,u+'@staff.montecairo.com',p);await setDoc(doc(db,'users',c.user.uid),{name:n,username:u,perms:{}});await signOut(a2);lg('إنشاء مستخدم '+u);await loadUsers()}catch(e){msg=t('uerr')}render()}
 async function delUser(i){lg('حذف مستخدم '+users[i].username);await deleteDoc(doc(db,'users',users[i].uid));await loadUsers();render()}
@@ -134,13 +142,166 @@ ${l.length?l.map(x=>`<button class="chip" onclick="S.r='${x.id}';render()">${x.t
 function usersV(){const ls=[0,1,2],sel=(f,v)=>`<select onchange="${f}">${ls.map(k=>`<option value="${k}" ${k==v?'selected':''}>${t('l'+k)}</option>`).join('')}</select>`;
 return `<div class="card"><h2>${t('users')}</h2><div class="two"><div><label>${t('nm')}</label><input id="nn"></div><div><label>${t('un')}</label><input id="nu" dir="ltr"></div></div><label>${t('pass')}</label><input id="np" dir="ltr"><p><button onclick="addUser()">${t('create')}</button> <span class="err">${msg}</span></p><small>${t('hint')}</small></div>`+
 users.map((u,i)=>`<div class="card"><h3>${esc(u.name)} <small>(${esc(u.username)})</small> <button class="r" onclick="delUser(${i})">${t('del')}</button></h3><div class="tw"><table><tr><th>${t('dep')}</th>${SEC.map(s=>`<th>${t(s)}<br><select onchange="setAll(${i},'${s}',this.value)"><option value="">${t('all')}…</option>${ls.map(k=>`<option value="${k}">${t('l'+k)}</option>`).join('')}</select></th>`).join('')}</tr>${DEPTS.map(d=>`<tr><td>${esc(dn(d))}</td>${SEC.map(s=>`<td>${sel(`setP(${i},'${d.id}','${s}',this.value)`,u.perms?.[d.id]?.[s]||0)}</td>`).join('')}</tr>`).join('')}</table></div></div>`).join('')}
+/* ===== تبويب تسعير الغرف (للأدمن فقط) ===== */
+const prDef=()=>({
+ rooms:[["One Bedroom Ground",3,2725],["One Bedroom Superior",2,2625],["Two Bedrooms",6,2725],["Three Bed Room",1,4425],["Duplex Ground",2,3150],["Suite",18,3250],["Superior One Bedroom Pool View",2,3250],["Two Bedrooms Deluxe",2,4100],["Studio",2,2375],["Two Bedrooms Pool View",4,4200],["One Bedroom Superior Deluxe",4,3150]],
+ sites:[["Booking.com",15],["Expedia",18],["Agoda",17]],
+ tiers:[[0,80],[70,90],[100,100]],
+ season:{low:-8,mid:0,high:8,peak:15},
+ floor:70,step:50,tax:0,sh:{m:40,w:70},
+ los:[[3,5],[7,10],[14,15],[30,20]],
+ m:{rn:'',tg:75,se:'mid',mn:'',rep:''},w:{rn:'',tg:80,se:'',mn:'',rep:''},tab:'m',n:1
+});
+let PS=prDef(),prT=null,prLoaded=false;
+try{const s=localStorage.getItem('rp-tool-4');if(s)PS=Object.assign(prDef(),JSON.parse(s))}catch(e){}
+const prFmt=n=>Math.round(n).toLocaleString('en-US'),prSg=n=>(n>0?'+':'')+n,prCap=()=>PS.rooms.reduce((a,r)=>a+(+r[1]||0),0);
+const prStatus=m=>{const e=$('pr-st');if(e)e.textContent=m};
+function prSave(){
+ try{localStorage.setItem('rp-tool-4',JSON.stringify(PS))}catch(e){}
+ clearTimeout(prT);prT=setTimeout(prPush,1200);
+}
+async function prPush(){
+ if(!cur?.admin||!prLoaded)return;
+ try{await setDoc(doc(db,'settings','pricing'),{data:JSON.stringify(PS),by:cur.name,updated:serverTimestamp()});prStatus('✓ تم الحفظ')}
+ catch(e){console.error(e);prStatus('محفوظ على هذا الجهاز فقط (حدّث Rules في Firebase)')}
+}
+async function prLoad(){
+ if(prLoaded||!cur?.admin)return false;
+ try{
+  const s=await getDoc(doc(db,'settings','pricing'));
+  if(s.exists()){PS=Object.assign(prDef(),JSON.parse(s.data().data));try{localStorage.setItem('rp-tool-4',JSON.stringify(PS))}catch(e){}return true}
+ }catch(e){console.error(e)}finally{prLoaded=true}
+ return false;
+}
+function prParse(txt){
+ const rows=[];let tot=null;
+ txt.split(/\n/).forEach(l=>{
+  const m=l.match(/^\s*([^\d]+?)[\s:]*([\d,]+)\s+([\d,]+)\s+[^\d\s]{0,3}\s*([\d,]+(?:\.\d+)?)\s*$/);
+  if(!m)return;
+  const o={n:m[1].trim(),r:+m[2].replace(/,/g,''),rn:+m[3].replace(/,/g,''),a:+m[4].replace(/,/g,'')};
+  if(/total|\u0627\u062c\u0645\u0627\u0644\u064a|\u0625\u062c\u0645\u0627\u0644\u064a/i.test(o.n))tot=o;else rows.push(o);
+ });
+ if(!tot&&rows.length)tot=rows.reduce((a,o)=>({n:'Total',r:a.r+o.r,rn:a.rn+o.rn,a:a.a+o.a}),{r:0,rn:0,a:0});
+ return {rows,tot};
+}
+function prPer(k){
+ const m=PS.m,w=PS.w,x=PS[k],cap=prCap(),D=k==='m'?30:7;
+ const rn=x.rn!==''&&x.rn!=null?+x.rn:null,tg=+x.tg||0;
+ const occ=rn==null||cap<=0?null:rn/(cap*D)*100,exp=tg*(+PS.sh[k]||0)/100;
+ const ratio=occ==null||exp<=0?100:occ/exp*100;
+ const se=(k==='w'&&!w.se)?m.se:x.se;
+ const mn=k==='w'&&w.mn===''?(+m.mn||0):(+x.mn||0);
+ let st=0;PS.tiers.forEach((t,i)=>{if(ratio>=t[0])st=i});
+ const raw=PS.tiers[st][1]+(PS.season[se]||0);
+ return {rn,tg,D,cap,occ,exp,ratio,st,raw,mn,pct:mn>0?100-mn:Math.max(PS.floor,raw),need:Math.max(0,Math.round(tg/100*cap*D-(rn||0)))};
+}
+function prLos(n){let d=0;for(const r of PS.los)if(n>=r[0])d=r[1];return d}
+function prPx(b,Q,n){
+ const step=PS.step>0?PS.step:1,std=Math.round(b*Q.pct/100/step)*step,fl=b*PS.floor/100,dd=prLos(n);
+ return dd>0?Math.min(std,Math.max(fl,std*(1-dd/100))):std;
+}
+function prSum(P){
+ const L=['متأخر كتير','متأخر شوية','ماشي زي المطلوب'];
+ let h=`<b class="big">${P.pct}%</b> من Basic`;
+ if(P.occ==null)h+='<div class="pd">مفيش تقرير، بيتسعّر على إنك ماشي زي المطلوب</div>';
+ else{
+  h+=`<div class="pd">${L[P.st]||''}: الإشغال ${P.occ.toFixed(0)}% والمطلوب دلوقتي ${P.exp.toFixed(0)}%</div>`;
+  if(P.need>0)h+=`<div class="pd">ناقص ${prFmt(P.need)} ليلة غرف للوصول لـ ${P.tg}%</div>`;
+ }
+ if(P.mn>0){h+='<div class="pd">خصم يدوي</div>';if(P.pct<PS.floor)h+=`<div class="pbad">تحت الـ Floor (${PS.floor}%)</div>`}
+ else if(P.raw<PS.floor)h+='<div class="pwn">وصل للـ Floor ومش هينزل أكتر</div>';
+ return h;
+}
+function prAvg(Q){
+ const c=prCap(),step=PS.step>0?PS.step:1;
+ return c?PS.rooms.reduce((a,r)=>a+(+r[1]||0)*Math.ceil(prPx(+r[2]||0,Q,1)/step-1e-9)*step,0)/c:0;
+}
+function prRepHTML(txt,Q){
+ const R=prParse(txt||'');if(!R.tot)return '';
+ const T=R.tot,tx=1+(+PS.tax||0)/100;
+ const row=(o,b)=>`<tr><td>${b?'<b>'+esc(o.n)+'</b>':esc(o.n)}</td><td>${prFmt(o.r)}</td><td>${prFmt(o.rn)}</td><td>${T.rn?Math.round(o.rn/T.rn*100):0}%</td><td>${o.rn?prFmt(o.a/o.rn/tx):'—'}</td></tr>`;
+ const adr=T.rn?T.a/T.rn/tx:0;
+ return '<div class="tw" style="margin-top:8px"><table class="ptb"><tr><th>المصدر</th><th>حجوزات</th><th>ليالي</th><th>% من الليالي</th><th>متوسط الليلة</th></tr>'+R.rows.map(o=>row(o,0)).join('')+row({n:'الإجمالي',r:T.r,rn:T.rn,a:T.a},1)+'</table></div>'+
+ `<div class="pd" style="margin-top:6px">متوسط الليلة في التقرير ${prFmt(adr)} ، ومتوسط الأسعار المقترحة (مباشر، كل الفئات) ${prFmt(prAvg(Q))}. مقارنة تقريبية لأن توزيع الفئات مختلف.</div>`;
+}
+function prGo(sv){
+ if(sv)prSave();
+ if(!$('pr-tb'))return;
+ const step=PS.step>0?PS.step:1,n=+$('pr-n').value||1,M=prPer('m'),W=prPer('w'),P=PS.tab==='m'?M:W;
+ [['m',M],['w',W]].forEach(([k,Q])=>{$('pr-'+k+'-res').innerHTML=prSum(Q);$('pr-'+k+'-tb').innerHTML=prRepHTML(PS[k].rep,Q)});
+ $('pr-t-m').classList.toggle('g',PS.tab!=='m');$('pr-t-w').classList.toggle('g',PS.tab!=='w');
+ $('pr-tot').textContent='إجمالي الغرف: '+prCap();
+ const dd=prLos(n),cl=(x,c)=>Math.ceil(x/(1-c/100)/step-1e-9)*step;
+ $('pr-cap').textContent=(PS.tab==='m'?'أسعار الشهر القادم':'أسعار الأسبوع القادم')+(dd>0?` — خصم مدة الإقامة ${dd}%`:'');
+ let h='<tr><th>الفئة</th><th>Basic</th><th>مباشر</th>'+PS.sites.map(s=>`<th>${esc(s[0]||'موقع')} (${s[1]}%)</th>`).join('')+(PS.tab==='w'?'<th>الفرق عن الشهر</th>':'')+'</tr>';
+ PS.rooms.forEach(r=>{
+  const b=+r[2]||0,x=prPx(b,P,n),d=Math.ceil(x/step-1e-9)*step;
+  h+=`<tr><td>${esc(r[0])}</td><td class="pd">${prFmt(b)}</td><td class="pp">${prFmt(d)}</td>`+PS.sites.map(s=>`<td class="pp">${prFmt(cl(x,s[1]))}</td>`).join('');
+  if(PS.tab==='w'){const df=d-Math.ceil(prPx(b,M,n)/step-1e-9)*step;h+=`<td class="pd">${df===0?'—':prSg(df)}</td>`}
+  h+='</tr>';
+ });
+ $('pr-tb').innerHTML=h;
+}
+function prSet(p,v){const a=p.split('.');let o=PS;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v;prGo(1)}
+const prTab=k=>{PS.tab=k;prGo(1)};
+const prAddRoom=()=>{PS.rooms.push(['نوع جديد',1,3000]);prRooms();prGo(1)},prDelRoom=i=>{PS.rooms.splice(i,1);prRooms();prGo(1)};
+const prAddSite=()=>{PS.sites.push(['',15]);prSites();prGo(1)},prDelSite=i=>{PS.sites.splice(i,1);prSites();prGo(1)};
+function prRooms(){
+ $('pr-rooms').innerHTML=PS.rooms.map((r,i)=>`<div class="pr"><input class="w" value="${esc(r[0])}" oninput="prSet('rooms.${i}.0',this.value)"> عدد <input type="number" min="0" value="${r[1]}" oninput="prSet('rooms.${i}.1',+this.value)"> Basic <input type="number" min="0" value="${r[2]}" oninput="prSet('rooms.${i}.2',+this.value)"> <button class="r" onclick="prDelRoom(${i})">${t('del')}</button></div>`).join('');
+}
+function prSites(){
+ $('pr-sites').innerHTML=PS.sites.map((s,i)=>`<div class="pr"><input class="w" value="${esc(s[0])}" placeholder="اسم الموقع" oninput="prSet('sites.${i}.0',this.value)"> عمولة <input type="number" value="${s[1]}" oninput="prSet('sites.${i}.1',+this.value)">% <button class="r" onclick="prDelSite(${i})">${t('del')}</button></div>`).join('');
+}
+function prRules(){
+ const L={low:'منخفض',mid:'عادي',high:'عالي',peak:'أعياد / ذروة'},N=['متأخر كتير','متأخر شوية','ماشي زي المطلوب'];
+ $('pr-rules').innerHTML=
+ '<h3>السعر كنسبة من الـ Basic</h3><p class="pd">نسبة الإنجاز = الإشغال الحالي ÷ المطلوب دلوقتي.</p>'+
+ PS.tiers.map((x,i)=>`<div class="pr">${N[i]}: من إنجاز <input type="number" value="${x[0]}" oninput="prSet('tiers.${i}.0',+this.value)">% ← السعر <input type="number" value="${x[1]}" oninput="prSet('tiers.${i}.1',+this.value)">%</div>`).join('')+
+ '<h3 style="margin-top:14px">المطلوب دلوقتي = المستهدف × نسبة الحجز المعتادة</h3><div class="pr">'+
+ `<label>الأسبوع القادم %<input type="number" value="${PS.sh.w}" oninput="prSet('sh.w',+this.value)"></label><label>الشهر القادم %<input type="number" value="${PS.sh.m}" oninput="prSet('sh.m',+this.value)"></label></div>`+
+ '<h3 style="margin-top:14px">تعديل الموسم (نقاط مئوية)</h3><div class="pr">'+
+ Object.keys(L).map(k=>`<label>${L[k]}<input type="number" value="${PS.season[k]}" oninput="prSet('season.${k}',+this.value)"></label>`).join('')+'</div>'+
+ '<h3 style="margin-top:14px">الحدود</h3><div class="pr">'+
+ `<label>Floor % من Basic<input type="number" value="${PS.floor}" oninput="prSet('floor',+this.value)"></label>`+
+ `<label>تقريب لأقرب<input type="number" value="${PS.step}" oninput="prSet('step',+this.value)"></label>`+
+ `<label>ضريبة في التقرير %<input type="number" value="${PS.tax}" oninput="prSet('tax',+this.value)"></label></div>`+
+ '<h3 style="margin-top:14px">خصم مدة الإقامة</h3>'+
+ PS.los.map((r,j)=>`<div class="pr">من <input type="number" value="${r[0]}" oninput="prSet('los.${j}.0',+this.value)"> ليلة ← خصم <input type="number" value="${r[1]}" oninput="prSet('los.${j}.1',+this.value)">%</div>`).join('');
+}
+const PR_SEO='<option value="low">منخفض</option><option value="mid">عادي</option><option value="high">عالي</option><option value="peak">أعياد / ذروة</option>';
+const prBox=(k,ti)=>`<div class="pb"><h2>${ti}</h2><div class="pg">
+<label>الليالي المحجوزة<input type="number" id="pr-${k}-rn" min="0" placeholder="من التقرير"></label>
+<label>الإشغال المستهدف %<input type="number" id="pr-${k}-tg" min="0" max="100"></label>
+<label>الموسم<select id="pr-${k}-se">${k==='w'?'<option value="">زي الشهر</option>':''}${PR_SEO}</select></label>
+<label>خصم يدوي %<input type="number" id="pr-${k}-mn" min="0" max="90" placeholder="${k==='w'?'زي الشهر':'تلقائي'}"></label></div>
+<details class="prp" id="pr-${k}-d"><summary>تقرير الحجوزات</summary><textarea id="pr-${k}-rep" rows="6" dir="ltr" style="text-align:left" placeholder="الصق التقرير من سيستم الحجوزات هنا"></textarea><div id="pr-${k}-tb"></div></details>
+<div class="pres" id="pr-${k}-res"></div></div>`;
+function prMount(){
+ if(!$('pr-boxes'))return;
+ $('pr-boxes').innerHTML=prBox('m','الشهر القادم (الأساس)')+prBox('w','الأسبوع القادم (تحديث)');
+ const B=(id,o,k)=>{const e=$(id);e.value=o[k];e.addEventListener('input',()=>{o[k]=e.value;prGo(1)})};
+ ['m','w'].forEach(k=>{
+  const o=PS[k];
+  B('pr-'+k+'-rn',o,'rn');B('pr-'+k+'-tg',o,'tg');B('pr-'+k+'-se',o,'se');B('pr-'+k+'-mn',o,'mn');
+  const ta=$('pr-'+k+'-rep');ta.value=o.rep||'';if(o.rep)$('pr-'+k+'-d').open=true;
+  ta.addEventListener('input',()=>{o.rep=ta.value;const R=prParse(ta.value);if(R.tot){o.rn=R.tot.rn;$('pr-'+k+'-rn').value=R.tot.rn}prGo(1)});
+ });
+ $('pr-n').value=PS.n||1;$('pr-n').oninput=()=>{PS.n=+$('pr-n').value;prGo(1)};
+ prRules();prRooms();prSites();prGo();
+}
+const priceV=()=>`<div class="card"><h2>${t('price')} <small id="pr-st" class="pd"></small></h2><p class="pd">الصق تقرير الحجوزات واكتب الإشغال المستهدف. لو إنت ماشي زي المطلوب السعر قريب من الـ Basic، ولو متأخر السعر ينزل. سعر كل موقع = السعر المباشر ÷ (1 − العمولة).</p><div class="two" id="pr-boxes"></div></div>
+<div class="card"><div class="pr" style="align-items:end"><button id="pr-t-m" onclick="prTab('m')">الشهر القادم</button><button id="pr-t-w" class="g" onclick="prTab('w')">الأسبوع القادم</button><label style="min-width:170px">مدة الإقامة<select id="pr-n"><option value="1">1 إلى 2 ليلة</option><option value="3">3 إلى 6 ليالي</option><option value="7">7 إلى 13 ليلة</option><option value="14">14 إلى 29 ليلة</option><option value="30">30 ليلة</option></select></label></div><p class="pd" id="pr-cap"></p><div class="tw"><table class="ptb" id="pr-tb"></table></div></div>
+<div class="card"><h2>أنواع الغرف</h2><p class="pd">الاسم، عدد الغرف، والسعر الأساسي (Basic). عدّل أي حاجة أو ضيف نوع جديد.</p><div id="pr-rooms"></div><button class="g" onclick="prAddRoom()">+ إضافة نوع غرفة</button> <span class="pd" id="pr-tot"></span></div>
+<div class="card"><h2>المواقع والعمولات</h2><div id="pr-sites"></div><button class="g" onclick="prAddSite()">+ إضافة موقع</button></div>
+<details class="card"><summary style="cursor:pointer;font-weight:700">القواعد</summary><div id="pr-rules" style="margin-top:10px"></div></details>`;
+
 function render(){const h=document.documentElement;h.lang=L;h.dir=L=='ar'?'rtl':'ltr';h.dataset.t=TH;document.body.classList.toggle('xp',!!S.x);const a=$('app'),thb=`<button class="g" onclick="setTh()">${TH=='dark'?'☀️':'🌙'}</button>`;
 if(!cur){a.innerHTML=`<div class="login"><img class="lg" style="height:70px" src="${LOGO}"><h1>${t('co')}</h1><p>${t('loc')}</p><input id="u" dir="ltr" placeholder="${t('user')}" autocomplete="username"><input id="p" type="password" dir="ltr" placeholder="${t('pass')}" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"><div class="err">${msg}</div><button onclick="login()" style="width:100%">${t('enter')}</button><br><br><button class="g" onclick="setLang()">${t('lang')}</button> ${thb}</div>`;return}
 const tabs=TABS();if(!tabs.includes(tab))tab=tabs[0];
-const body=({dash:dashV,week:weekV,sarch:sarchV,dset:dsetV,log:logV,daily:()=>S.pv?pvV('d'):formV('d'),half:()=>S.pv?pvV('h'):formV('h'),arch:archV,users:usersV,pw:pwV}[tab]||(()=>`<div class="card">${t('empty')}</div>`))();
-a.innerHTML=`<header class="np"><div><b><img class="lg" src="${LOGO}"> ${t('co')}</b><small>${t('loc')} · ${esc(cur.name)}</small></div><div>${cur.admin?`<button class="g" onclick="backup()">💾 ${t('bk')}</button> `:''}<button class="g" onclick="setLang()">${t('lang')}</button> ${thb} <button class="g" onclick="logout()">${t('out')} ⎋</button></div></header><nav class="np">${tabs.map(x=>`<button class="${tab==x?'on':''}" onclick="go('${x}')">${t(x)}</button>`).join('')}</nav><main>${body}</main><footer class="np">${t('by')}</footer>`}
+const body=({dash:dashV,week:weekV,sarch:sarchV,dset:dsetV,log:logV,daily:()=>S.pv?pvV('d'):formV('d'),half:()=>S.pv?pvV('h'):formV('h'),arch:archV,users:usersV,pw:pwV,price:priceV}[tab]||(()=>`<div class="card">${t('empty')}</div>`))();
+a.innerHTML=`<header class="np"><div><b><img class="lg" src="${LOGO}"> ${t('co')}</b><small>${t('loc')} · ${esc(cur.name)}</small></div><div>${cur.admin?`<button class="g" onclick="backup()">💾 ${t('bk')}</button> `:''}<button class="g" onclick="setLang()">${t('lang')}</button> ${thb} <button class="g" onclick="logout()">${t('out')} ⎋</button></div></header><nav class="np">${tabs.map(x=>`<button class="${tab==x?'on':''}" onclick="go('${x}')">${t(x)}</button>`).join('')}</nav><main>${body}</main><footer class="np">${t('by')}</footer>`;if(tab=='price')prMount()}
 document.addEventListener('input',e=>{if(e.target.dataset.d!==undefined)S.dr[e.target.id]=e.target.value});
-Object.assign(window,{delWeek,delLogs,wname,mvRow,chPw,wload,wnav,wset,saveWeek,addRow,delRow,addStaff,delStaff,xprint,ximg,pprint,backup,openSch,loadStaff,render,login,logout,go,setLang,setTh,addUser,delUser,setP,setAll,saveRep,editReport,delRep,toImg});
+Object.assign(window,{prSet,prTab,prAddRoom,prDelRoom,prAddSite,prDelSite,delWeek,delLogs,wname,mvRow,chPw,wload,wnav,wset,saveWeek,addRow,delRow,addStaff,delStaff,xprint,ximg,pprint,backup,openSch,loadStaff,render,login,logout,go,setLang,setTh,addUser,delUser,setP,setAll,saveRep,editReport,delRep,toImg});
 </script>
 </body>
 </html>
