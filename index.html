@@ -49,6 +49,8 @@ button{transition:transform .15s,border-color .15s,filter .15s}button:hover{filt
 .in{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}
 .tst{position:fixed;inset:0;background:#0008;z-index:1000;display:grid;place-items:center;padding:20px}.tst .card{text-align:center;min-width:260px;animation:in .2s}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.mc-note{border-inline-start:4px solid var(--gold)}.mc-bar{display:flex;gap:10px;flex-wrap:wrap}.mc-bar>*{flex:1;min-width:170px;width:auto}.mc-table table{min-width:1050px;width:100%}.mc-table th{color:var(--mut);text-align:start;white-space:nowrap}.mc-table td{vertical-align:middle}.mc-cat,.mc-price{font-weight:800}.mc-price{white-space:nowrap;font-variant-numeric:tabular-nums}.mc-price small{display:block;color:var(--mut);font-weight:500}.mc-units{color:var(--mut);font-size:12px;max-width:300px}.mc-o{color:var(--mut);font-weight:500;font-size:11px}.mc-tag{color:var(--ok);font-size:11px}.mc-pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 10px;white-space:nowrap;font-size:12px}.mc-pill.free{color:var(--ok)}
+@media print{body:has(.mc-table) :is(header,nav,.mc-bar,.mc-extra,.mc-head button){display:none!important}body:has(.mc-table){background:#fff;color:#000;--tx:#000;--mut:#333;--card:#fff;--line:#bbb}.mc-table table{min-width:0;font-size:10px}.mc-table .tw{overflow:visible}}
 </style>
 </head>
 <body>
@@ -635,6 +637,39 @@ const grCsvStays=()=>grCsvOut(['Name','Mobile','Category','Room','Check In','Che
 const grCsvFeed=()=>grCsvOut(['Date','Guest','Mobile','Category','Room','Type','Details','Action Taken'],grFeedList().map(x=>{const g=gn(x.gid);return[ldDate(x.at),g.name,g.mobile,g.category,g.room,x.kind,x.text,x.action]}),'feedback');
 const grCsvRates=()=>{const cr=grL().criteria;grCsvOut(['Date','Guest','Mobile','Category','Room','Average',...cr.map(c=>c.name),'Recommend','Comment'],grRateList().map(x=>{const g=gn(x.gid);return[ldDate(x.at),g.name,g.mobile,g.category,g.room,x.avg,...cr.map(c=>x.r?.[c.id]),x.recommend,x.text]}),'ratings')};
 function guestsV(){if(!(cur.admin||cur.sm?.g))return `<div class="card">${t('perr')}</div>`;if(!S.guests||!S.gfeed||!S.grates){loadGuests();return `<div class="card">${t('wait')}</div>`}if(S.gErr)return `<div class="card pbad">${S.gErr}</div>`;if(S.gD)return grDetailV();const v=S.gT||'dash';return `<div class="prnav">${[['dash','لوحة المؤشرات'],['stays','النزلاء'],['feed','الآراء والشكاوى'],['rates','التقييمات'],['set','الإعدادات']].map(([k,n])=>`<button class="${k==v?'on':''}" onclick="S.gT='${k}';render()">${n}</button>`).join('')}</div>`+{dash:grDashV,stays:grStaysV,feed:grFeedV,rates:grRatesV,set:grSetV}[v]()}
+/* ===== لوحة التسعير: عرض جدول الأسعار ===== */
+const mcF={q:'',stay:0,cat:'all',sort:'name'},mcT=(a,e)=>L=='ar'?a:e;
+const mcUnits=c=>PS.units.filter(u=>u.active!==false&&u.category===c);
+const mcTier=()=>mcF.stay?(PS.directLos||[])[mcF.stay-1]:null;
+function mcPrice(c,id){const base=prRate(c,id).night;if(!base)return '—';
+ const d=id==='direct'?+mcTier()?.discount||0:0,o=PS.occ?.[c];
+ const f=v=>prFmt(v*(1-d/100));
+ let h=(d?`<s class="mc-o">${prFmt(base)}</s> `:'')+f(base)+(d?` <span class="mc-tag">-${d}%</span>`:'');
+ if(o?.per)h+=`<small>${o.v.map((x,i)=>+x>0?`${i+1} ${mcT('فرد','pax')}: ${f(base+ +x)}`:'').filter(Boolean).join(' · ')}</small>`;
+ return h}
+function mcMeal(c){const m=xMeals().find(isBf),b=bf(c);
+ if(!m||b.m=='no')return '—';
+ if(b.m=='free')return `<span class="mc-pill free">✓ ${mcT('شامل الإفطار','Breakfast included')}</span>`;
+ const p=b.m=='paid'&&+b.a?+b.a:+m[1];
+ return p?`<span class="mc-pill">${prFmt(p)} ${mcT('ج.م / فرد','EGP / person')}</span>`:'—'}
+function mcRows(){const q=mcF.q.trim().toLowerCase();
+ const list=PS.categories.filter(c=>(c+' '+mcUnits(c).map(u=>u.code).join(' ')).toLowerCase().includes(q)&&(mcF.cat=='all'||c===mcF.cat));
+ list.sort((a,b)=>mcF.sort=='units'?mcUnits(b).length-mcUnits(a).length:mcF.sort=='direct'?prRate(b,'direct').night-prRate(a,'direct').night:a.localeCompare(b));
+ const plans=prPlans();
+ return list.map(c=>{const u=mcUnits(c),a=lim(c).a;return `<tr><td class="mc-cat">${esc(c)}</td><td><b>${u.length}</b></td><td class="mc-units">${u.map(x=>esc(x.code)).join(' · ')||'—'}</td><td><span class="mc-pill">${a>1?'1-'+a:a}</span></td><td>${mcMeal(c)}</td>${plans.map(p=>`<td class="mc-price">${mcPrice(c,p.id)}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${5+plans.length}">${mcT('لا توجد نتائج مطابقة','No matching categories')}</td></tr>`}
+window.mcSet=(k,v)=>{mcF[k]=k=='stay'?+v:v;$('mc-body').innerHTML=mcRows()};
+prDashV=function(){prEnsure();
+ const los=PS.directLos||[],tier=x=>`${x.from}${+x.to>=365?'+':'–'+x.to} ${mcT('ليلة','nights')}: ${mcT('خصم','off')} ${x.discount}%`;
+ const opt=(v,t,s)=>`<option value="${esc(v)}" ${String(v)==String(s)?'selected':''}>${esc(t)}</option>`;
+ const sites=PS.sites.filter(x=>String(x[0]||'').trim()&&x[2]!==false);
+ return `<div class="card mc-head"><div><h2>${mcT('الأسعار والبحث السريع','Room rates and quick search')}</h2><p class="rate-muted">${PS.categories.length} ${mcT('فئة','categories')} · ${PS.units.filter(u=>u.active!==false).length} ${mcT('وحدة','units')}</p></div><button onclick="print()">🖨️ ${mcT('طباعة الأسعار','Print rates')}</button></div>
+<div class="card mc-note"><h2>🏷️ ${mcT('خصومات الإقامة الطويلة (الدايركت فقط)','Long-stay discounts (Direct only)')}</h2><p>${los.map(tier).join(' · ')||mcT('لا توجد خصومات','No discounts')}</p></div>
+<div class="card mc-bar"><input placeholder="${mcT('ابحث باسم الفئة أو رقم الوحدة…','Search category or unit…')}" value="${esc(mcF.q)}" oninput="mcSet('q',this.value)">
+<select onchange="mcSet('stay',this.value)">${opt(0,mcT('السعر اليومي بدون خصم','Daily rate'),mcF.stay)}${los.map((x,i)=>opt(i+1,tier(x),mcF.stay)).join('')}</select>
+<select onchange="mcSet('cat',this.value)">${opt('all',mcT('كل الفئات','All categories'),mcF.cat)}${PS.categories.map(c=>opt(c,c,mcF.cat)).join('')}</select>
+<select onchange="mcSet('sort',this.value)">${opt('name',mcT('ترتيب: الفئة','Sort: category'),mcF.sort)}${opt('units',mcT('ترتيب: عدد الوحدات','Sort: units'),mcF.sort)}${opt('direct',mcT('ترتيب: سعر الدايركت','Sort: Direct rate'),mcF.sort)}</select></div>
+<div class="card mc-table"><div class="tw"><table><thead><tr>${[mcT('فئة الغرف','Category'),mcT('عدد الوحدات','Units'),mcT('أرقام الوحدات','Unit numbers'),mcT('عدد الأفراد','Occupancy'),mcT('الإفطار','Breakfast'),...prPlans().map(p=>esc(p.name)+' <small>EGP</small>')].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody id="mc-body">${mcRows()}</tbody></table></div></div>
+<div class="card mc-extra">${sites.length?`<details><summary>${mcT('المواقع والعمولات','Sites and commissions')}</summary><p>${sites.map(x=>`${esc(x[0])}: ${+x[1]||0}%`).join(' · ')}</p></details>`:''}<button onclick="go('prquery')">${mcT('استعلام الأسعار','Price inquiry')}</button> <button class="g" onclick="go('price')">${mcT('إدارة الوحدات والخطط','Manage units and plans')}</button></div>`};
 Object.assign(window,{grFilter,grNew,grBack,grOpenG,grSet,grSave,grDel,grAuto,grFeedNew,grFeedEdit,grFeedSave,grFeedDel,grRateNew,grRateEdit,grRateSave,grRateDel,grSrcSet,grSrcAdd,grSrcDel,grCrSet,grCrAdd,grCrDel,grImport,grCsvStays,grCsvFeed,grCsvRates,S});
 </script>
 </body>
