@@ -486,12 +486,12 @@ if(sel&&!r)return{total:0,nightly:0,commission:0,note:'الوجبة غير مت�
 const inc=xMeals().filter(m=>mealRate(m,c,plan,si)?.[2]).map(m=>m[0]);
 const com=q.commission,extra=((o.per?+o.v[ad-1]||0:0)+(k.per?ch*(+k.price||0):0)+(r?ad*r[0]+ch*r[1]:0))*n/(1-com/100);
 if(!(q.total>0))return{...q,total:0,nightly:0};const total=q.total+extra;
-return{total,nightly:total/n,commission:com,note:`${q.note} · ${ad} فرد${ch?` + ${ch} طفل`:''} · ${sel?sel[0]:'بدون وجبات إضافية'}${inc.length?` · شامل: ${inc.join('، ')}`:''}`}};
+return{total,nightly:total/n,commission:com,note:`${q.note} · ${ad} فرد${ch?` + ${ch} طفل`:''}${sel?' · '+sel[0]:''}${inc.length?` · شامل: ${inc.join('، ')}`:''}`}};
 const pick=(label,key,list,def,fn)=>`<label>${label}<select onchange="S.${key}=this.value;${fn}">${list.map(([v,n])=>`<option value="${v}" ${v==(S[key]??def)?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
 const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>[a+i,a+i]);
 const guests=(fn,c,plan,si=-1)=>{const cs=c?[c]:PS.categories,l=cs.map(lim),A=Math.max(1,...l.map(x=>x.a)),C=Math.max(0,...l.map(x=>x.c));if(+(S.ad??2)>A)S.ad=A;if(+(S.ch||0)>C)S.ch=C;
-const plans=plan?[plan]:prPlans().map(p=>p.id),ms=xMeals().filter(m=>String(m[0]).trim()&&cs.some(x=>plans.some(p=>mealRate(m,x,p,si))));if(!ms.some(m=>m[3]===S.ml))S.ml='';
-return pick('عدد الأفراد','ad',rng(1,A),Math.min(2,A),fn)+(C?pick('عدد الأطفال','ch',rng(0,C),0,fn):'')+(ms.length?pick('الوجبات','ml',[['','بدون وجبات إضافية'],...ms.map(m=>[m[3],m[0]])],'',fn):'')};
+S.ml='';
+return pick('عدد الأفراد','ad',rng(1,A),Math.min(2,A),fn)+(C?pick('عدد الأطفال','ch',rng(0,C),0,fn):'')};
 const fits=c=>+(S.ad||Math.min(2,lim(c).a))<=lim(c).a&&+(S.ch||0)<=lim(c).c;
 function xCat(i,k,v){const c=PS.categories[i];if(k=='a'||k=='c'){const l=((PS.lim??={})[c]??={});if(v==='')delete l[k];else l[k]=k=='a'?Math.min(6,Math.max(1,+v)):Math.min(4,Math.max(0,+v))}else{(PS.bf??={})[c]={m:v,a:0,c:0}}prSave();render()}
 function limitsV(){const inp=(v,h,max)=>`<input type="number" min="0" max="${max}" style="min-width:70px" value="${v??''}" placeholder="تلقائي" onchange="${h}">`,hasBf=xMeals().some(isBf);
@@ -514,7 +514,7 @@ const occV=()=>{const k=xKid();return `<div class="card"><h2>السعر حسب �
 <div class="card"><h2>الأطفال</h2><div class="two"><label>طريقة الحساب<select onchange="xSet('kid','per',0,this.value)"><option value="0">السعر يشمل الأطفال</option><option value="1" ${k.per?'selected':''}>سعر إضافي للطفل</option></select></label><label>سعر الطفل في الليلة${num(k.price,"xSet('kid','price',0,this.value)")}</label></div></div>`};
 const mealsV=()=>`<div class="card"><h2>قائمة الوجبات (للفرد في الليلة)</h2><p class="rate-muted">تُعرَّف كل وجبة هنا مرة واحدة. الوجبة بدون سعر لا تظهر في الاستعلام إلا إذا كانت مشمولة.</p><div class="tw"><table><tr><th>الوجبة</th><th>للكبير</th><th>للطفل</th><th></th></tr>${xMeals().map((m,i)=>`<tr><td><input value="${esc(m[0])}" onchange="xSet('meal',${i},0,this.value)"></td><td>${num(m[1],`xSet('meal',${i},1,this.value)`)}</td><td>${num(m[2],`xSet('meal',${i},2,this.value)`)}</td><td><button class="r" onclick="xDelMeal(${i})">حذف</button></td></tr>`).join('')}</table></div><p><button class="g" onclick="xSet('add')">+ إضافة وجبة</button></p></div>`;
 prSitesUI=function(){const el=$('pr-sites');if(el)el.innerHTML=PS.sites.map((x,i)=>`<div class="pb"><div class="pr"><input class="w" value="${esc(x[0])}" placeholder="اسم القناة" onchange="prSiteSet(${i},0,this.value)"> عمولة <input type="number" min="0" max="99" value="${+x[1]||0}" onchange="prSiteSet(${i},1,this.value)"> % <label class="ck"><input type="checkbox" ${x[2]===false?'':'checked'} onchange="prSiteSet(${i},2,this.checked)"> نشط</label><button class="r" onclick="prSiteDeleteNew(${i})">حذف</button></div></div>`).join('')};
-const qv0=prQueryV;prQueryV=()=>`<div class="card"><h2>الأفراد والوجبات</h2><div class="grid" id="pr-guests">${guests("qRun()",PS.categories[0],prPlans()[0]?.id)}</div></div>`+qv0().replace('onclick="prDoQuery()"','onclick="prDoQuery();qRun()"');
+const qv0=prQueryV;prQueryV=()=>`<div class="card"><h2>عدد الأفراد</h2><div class="grid" id="pr-guests">${guests("qRun()",PS.categories[0],prPlans()[0]?.id)}</div></div>`+qv0().replace('onclick="prDoQuery()"','onclick="prDoQuery();qRun()"');
 const PTABS=[['rooms','الغرف والوحدات'],['rates','الأسعار والخصومات'],['ch','قنوات الحجز']];
 const ptGo=k=>{S.pt=k;render()};
 const mv0=prManageV;prManageV=()=>{const box=h=>{const d=document.createElement('div');d.innerHTML=h;return d};
