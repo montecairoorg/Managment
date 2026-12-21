@@ -376,7 +376,20 @@ function prEnsure(){
  PS.plans??=[{id:'direct',name:'Direct',active:true,rates:{}},{id:'individuals',name:'Individuals',active:true,rates:{}},{id:'companies',name:'Companies',active:true,rates:{}},{id:'regular',name:'Regular Guest',active:true,rates:{}}];
  PS.directLos??=[{from:7,to:13,discount:5},{from:14,to:29,discount:10},{from:30,to:365,discount:18}];
  PS.plans.forEach(p=>{p.rates??={};if(!Object.keys(p.rates).length){PS.categories.forEach(c=>{const old=PS.rooms.find(r=>r[0]===c),b=old?+old[2]||0:0;if(b)p.rates[c]={night:b,weekly:p.id==='direct'?Math.round(b*7*.95):0,monthly:p.id==='direct'?Math.round(b*30*.82):0}})}});
+ prSheet();
 }
+/* جدول الأسعار المعتمد: يُطبق مرة واحدة على البيانات المحفوظة */
+function prSheet(){if(PS.sheetV===1)return;
+ const T=[['One Bedroom Ground','A001 A003 A002',2,2700,2600,2500],['One Bedroom Superior','D103 D305 D205',2,2700,2600,2500],['Two Bedrooms','D102 D104 C301A D203 C501A',4,2900,2850,2800],['Three Bed Room','A201',6,4000,3750,3700],['Duplex Ground','C005 C001',6,3000,2750,2700],['Suite',[2,3,4,5].flatMap(f=>[1,2,3,4,5,6].map(n=>'S'+f+'0'+n)).join(' '),3,2950,2800,2700],['One Bedroom Pool View','D301A',2,2800,2650,2600],['Two Bedrooms Deluxe','C501B C301B C201A D301B',4,3300,3100,3000],['Studio','D202B',2,2300,2200,2200]];
+ const P=[['direct','Direct Rate'],['regular','Regular Guest'],['companies','Companies']];
+ PS.categories=T.map(r=>r[0]);
+ PS.rooms=T.map(r=>[r[0],r[1].split(' ').length,r[3]]);
+ PS.units=T.flatMap(r=>r[1].split(' ').map(code=>({code,category:r[0],pax:null,active:true})));
+ const mine=P.map(([id,name],j)=>{const o=PS.plans.find(x=>x.id===id)||{id,meals:[]};return{...o,name,active:true,rates:Object.fromEntries(T.map(r=>[r[0],{night:r[3+j],weekly:0,monthly:0}]))}});
+ PS.plans=[...mine,...PS.plans.filter(x=>!P.some(y=>y[0]===x.id)).map(x=>({...x,active:false}))];
+ PS.lim??={};PS.occ??={};
+ T.forEach(r=>{(PS.lim[r[0]]??={}).a=r[2];PS.occ[r[0]]=r[0]==='Suite'?{per:1,v:[0,300,400]}:{per:0,v:[]}});
+ PS.sheetV=1}
 const prPlans=()=>{prEnsure();return PS.plans.filter(p=>p.active!==false)};
 const prUnitMatch=q=>{q=(q||'').trim().toLowerCase();return q?PS.units.filter(u=>(u.code||'').toLowerCase().includes(q)||(u.category||'').toLowerCase().includes(q)):[]};
 function prRate(category,planId){prEnsure();const p=PS.plans.find(x=>x.id===planId);if(!p)return {night:0,weekly:0,monthly:0};const v=p.rates?.[category];if(v&&typeof v==='object')return {night:+v.night||0,weekly:+v.weekly||0,monthly:+v.monthly||0};const old=PS.rooms.find(x=>x[0]===category),base=old?+old[2]||0:0;return planId==='direct'?{night:base,weekly:Math.round(base*7*.95),monthly:Math.round(base*30*.82)}:{night:0,weekly:0,monthly:0}}
@@ -391,7 +404,7 @@ function prDoQuery(){
   cats=[...new Set([...matched.map(u=>u.category),...catMatches])];
  }else cats=[$('pr-q-cat').value].filter(Boolean);
  const result=cats.map(category=>{const u=PS.units.filter(x=>x.active!==false&&x.category===category),quote=prQuote({category},pid,n,si);return {category,rooms:u,quote}});
- $('pr-query-result').innerHTML=result.map(x=>`<div class="rate-result"><b>${esc(x.category)}</b><p><strong>${prFmt(x.quote.total)} ج.م</strong> <span class="rate-muted">إجمالي ${n} ليلة للفئة</span></p><div>متوسط سعر الليلة: ${prFmt(x.quote.nightly)} ج.م</div><div class="rate-muted">${esc(x.quote.note)} · عدد الوحدات: ${x.rooms.length}</div><div class="rate-muted">الوحدات التابعة: ${x.rooms.map(u=>esc(u.code)).join('، ')||'لا توجد وحدات مسجلة'}</div></div>`).join('')||'<p class="pbad">لا توجد فئة أو وحدة مطابقة.</p>';
+ $('pr-query-result').innerHTML=result.map(x=>`<div class="rate-result"><b>${esc(x.category)}</b><p><strong>${prFmt(x.quote.total)} ج.م</strong> <span class="rate-muted">إجمالي ${n} ليلة للفئة</span></p><div>متوسط سعر الليلة: ${prFmt(x.quote.nightly)} ج.م</div><div><b>${bf(x.category).m=='free'?'✓ شامل الإفطار':`الإفطار غير مشمول: ${+xMeals().find(isBf)?.[1]||0} ج.م للفرد في الليلة`}</b></div><div class="rate-muted">${esc(x.quote.note)} · عدد الوحدات: ${x.rooms.length}</div><div class="rate-muted">الوحدات التابعة: ${x.rooms.map(u=>esc(u.code)).join('، ')||'لا توجد وحدات مسجلة'}</div></div>`).join('')||'<p class="pbad">لا توجد فئة أو وحدة مطابقة.</p>';
  $('pr-q-matches').textContent=result.map(x=>`${x.category} (${x.rooms.length} وحدة: ${x.rooms.map(u=>u.code).join('، ')})`).join(' | ')||'لا توجد نتائج';
 }
 function prManageV(){prEnsure();return `<fieldset class="pf" ${lvP()<2?'disabled':''}>
@@ -470,12 +483,12 @@ Object.assign(window,{render,setSm,dlSet,arSet,arClr});
 /* ===== دليل الأسعار + الأفراد والأطفال والوجبات ===== */
 const xOcc=c=>(PS.occ??={})[c]??={per:0,v:[]},xKid=()=>PS.kid??={per:0,price:0};
 /* قائمة الوجبات الوحيدة: [الاسم، سعر الكبير، سعر الطفل، المعرّف] */
-const xMeals=()=>{PS.meals??=[['إفطار',0,0],['نصف إقامة',0,0],['إقامة كاملة',0,0]];if(PS.meals.some(m=>!m[3]))PS.meals=PS.meals.filter(m=>m[0]!=='بدون وجبات').map((m,i)=>[m[0],m[1],m[2],m[3]||'m'+i]);return PS.meals};
-const bf=c=>/^suite$/i.test(c.trim())?{m:'free',a:0,c:0}:{m:'paid',a:150,c:150},isBf=m=>/^(ال)?[إا]?فطار$/.test(String(m?.[0]||'').trim());
+const xMeals=()=>{PS.meals??=[['إفطار',0,0],['نصف إقامة',0,0],['إقامة كاملة',0,0]];if(PS.meals.some(m=>!m[3]))PS.meals=PS.meals.filter(m=>m[0]!=='بدون وجبات').map((m,i)=>[m[0],m[1],m[2],m[3]||'m'+i]);if(!PS.bfv){let b=PS.meals.find(isBf);if(!b)PS.meals.unshift(b=['إفطار',0,0,'bf']);b[1]=b[2]=150;PS.bfv=1}return PS.meals};
+const bf=c=>({m:/^(suite|سويت)$/i.test(c.trim())?'free':'list'}),isBf=m=>/^(ال)?[إا]?فطار$/.test(String(m?.[0]||'').trim());
 const lim=c=>{const l=PS.lim?.[c]||{},o=PS.occ?.[c],k=PS.kid;let top=0;if(o?.per)o.v.forEach((v,i)=>{if(+v>0)top=i+1});return{a:l.a??Math.max(2,top),c:l.c??(k?.per&&+k.price>0?4:0)}};
 const planInc=id=>PS.plans.find(p=>p.id===id)?.meals||[],siteInc=si=>si>=0?PS.sites[si]?.[3]||[]:[];
 /* سعر الوجبة لفئة معينة: null = غير متاحة */
-function mealRate(m,c,plan,si){const b=isBf(m)?bf(c):{m:''};if(b.m=='no')return null;if(b.m=='free'||planInc(plan).includes(m[3])||siteInc(si).includes(m[3]))return[0,0,1];if(b.m=='paid'&&(+b.a||+b.c))return[+b.a||0,+b.c||0,0];return(+m[1]||+m[2])?[+m[1]||0,+m[2]||0,0]:null}
+function mealRate(m,c,plan,si){const b=isBf(m)?bf(c):{m:''};if(b.m=='no')return null;if(b.m=='free'||(!isBf(m)&&(planInc(plan).includes(m[3])||siteInc(si).includes(m[3]))))return[0,0,1];return(+m[1]||+m[2])?[+m[1]||0,+m[2]||0,0]:null}
 const q0=prQuote;prQuote=function(unit,plan,nights,si=-1){const c=unit.category;if(!fits(c))return{total:0,nightly:0,commission:0,note:'يتجاوز الحد الأقصى للفئة'};
 const q=q0(unit,plan,nights,si),n=Math.max(1,+nights||1),o=xOcc(c),k=xKid(),ad=+(S.ad||2),ch=+(S.ch||0);
 const sel=xMeals().find(m=>m[3]===S.ml),r=sel?mealRate(sel,c,plan,si):null;
@@ -492,7 +505,7 @@ return pick('عدد الأفراد','ad',rng(1,A),Math.min(2,A),fn)+(C?pick('ع�
 const fits=c=>+(S.ad||Math.min(2,lim(c).a))<=lim(c).a&&+(S.ch||0)<=lim(c).c;
 function xCat(i,k,v){const c=PS.categories[i];if(k=='a'||k=='c'){const l=((PS.lim??={})[c]??={});if(v==='')delete l[k];else l[k]=k=='a'?Math.min(6,Math.max(1,+v)):Math.min(4,Math.max(0,+v))}else{(PS.bf??={})[c]={m:v,a:0,c:0}}prSave();render()}
 function limitsV(){const inp=(v,h,max)=>`<input type="number" min="0" max="${max}" style="min-width:70px" value="${v??''}" placeholder="تلقائي" onchange="${h}">`,hasBf=xMeals().some(isBf);
-return `<div class="card"><h2>سعة الغرف${hasBf?' وإتاحة الإفطار':''}</h2><p class="rate-muted">أسعار الوجبات من قائمة الوجبات فقط. هنا تحدد الإتاحة لكل فئة.</p><div class="tw"><table><tr><th>الفئة</th><th>أقصى أفراد</th><th>أقصى أطفال</th>${hasBf?'<th>الإفطار</th>':''}</tr>${PS.categories.map((c,i)=>{const l=PS.lim?.[c]||{},b=bf(c),old=b.m=='paid'&&(+b.a||+b.c);return `<tr><td>${esc(c)}</td><td>${inp(l.a,`xCat(${i},'a',this.value)`,6)}</td><td>${inp(l.c,`xCat(${i},'c',this.value)`,4)}</td>${hasBf?`<td><select style="min-width:150px" onchange="xCat(${i},'m',this.value)">${old?`<option value="paid" selected>سعر خاص: ${+b.a||0} / ${+b.c||0}</option>`:''}${[['','بسعر قائمة الوجبات'],['free','مشمول مجانًا'],['no','غير متاح']].map(([k,n])=>`<option value="${k}" ${!old&&(b.m==k||(b.m=='paid'&&!k))?'selected':''}>${n}</option>`).join('')}</select></td>`:''}</tr>`}).join('')}</table></div></div>`}
+return `<div class="card"><h2>سعة الغرف${hasBf?' وإتاحة الإفطار':''}</h2><p class="rate-muted">أسعار الوجبات من قائمة الوجبات فقط. هنا تحدد الإتاحة لكل فئة.</p><div class="tw"><table><tr><th>الفئة</th><th>أقصى أفراد</th><th>أقصى أطفال</th>${hasBf?'<th>الإفطار</th>':''}</tr>${PS.categories.map((c,i)=>{const l=PS.lim?.[c]||{},b=bf(c);return `<tr><td>${esc(c)}</td><td>${inp(l.a,`xCat(${i},'a',this.value)`,6)}</td><td>${inp(l.c,`xCat(${i},'c',this.value)`,4)}</td>${hasBf?`<td>${b.m=='free'?'شامل في السعر':'غير شامل (بسعر قائمة الوجبات)'}</td>`:''}</tr>`}).join('')}</table></div></div>`}
 /* رقم الوحدة يغير الفئة، والفئة تضبط الحدود */
 function qSync(){const c=$('pr-q-cat').value;$('pr-guests').innerHTML=guests("qRun()",c,$('pr-q-plan').value,+$('pr-q-site').value);qRun()}
 function qRun(){const r=$('pr-query-result');if(!r.innerHTML)return;prDoQuery();r.innerHTML=r.innerHTML.replace(/<strong>0 ج\.م<\/strong>/g,'<strong class="pbad">غير متاح</strong>')}
@@ -523,8 +536,10 @@ const u=box(units);u.querySelectorAll('h3,h3~*').forEach(x=>x.remove());
 /* الأسعار: سعر الليلة فقط */
 const r=box(plans);r.querySelectorAll('tr').forEach(tr=>[...tr.children].slice(3).forEach(x=>x.remove()));
 const extra=box(occV()).querySelector('.card')?.outerHTML||'';
-const body={rooms:c.innerHTML+u.innerHTML,rates:r.innerHTML+extra+los,ch:sites}[pt];
+const bi=xMeals().findIndex(isBf),bfBox=bi<0?'':`<div class="card"><h2>سعر الإفطار</h2><p class="rate-muted">كل الغرف والوحدات غير شاملة الإفطار، ما عدا السويت شامل الإفطار.</p><label>للفرد في الليلة (ج.م)<input type="number" min="0" value="${+xMeals()[bi][1]||0}" onchange="xBf(this.value)"></label></div>`;
+const body={rooms:c.innerHTML+u.innerHTML,rates:r.innerHTML+bfBox+extra+los,ch:sites}[pt];
 return `<div class="card"><h2>إدارة الأسعار</h2><div class="pr">${PTABS.map(([k,n])=>`<button class="${k==pt?'':'g'}" onclick="ptGo('${k}')">${n}</button>`).join('')}</div></div><fieldset class="pf" ${lvP()<2?'disabled':''}>${body}</fieldset>`};
+window.xBf=v=>{const m=xMeals().find(isBf);m[1]=m[2]=Math.max(0,+v||0);prSave();render()};
 Object.assign(window,{S,xSet,xDelMeal,xPlanMeal,xSiteMeal,ptGo,prDoQuery,render,PS_C:i=>PS.categories[i],xCat,qRun});
 /* ===== متابعة المبيعات (Sales Follow-up) ===== */
 const LD_DEF={inquiry:['Price','Availability','Details','Location','Payment Methods','Offers','Other'],btype:['Individuals','Corporate'],req:['Rooms','Events'],interest:['High','Medium','Low'],status:['Confirmed','Inquiry','Waiting Payment','Pending','No Response','Not Interested'],source:['WhatsApp','Facebook','Instagram']};
@@ -645,23 +660,23 @@ const grCsvFeed=()=>grCsvOut(['Date','Guest','Mobile','Category','Room','Type','
 const grCsvRates=()=>{const cr=grL().criteria;grCsvOut(['Date','Guest','Mobile','Category','Room','Average',...cr.map(c=>c.name),'Recommend','Comment'],grRateList().map(x=>{const g=gn(x.gid);return[ldDate(x.at),g.name,g.mobile,g.category,g.room,x.avg,...cr.map(c=>x.r?.[c.id]),x.recommend,x.text]}),'ratings')};
 function guestsV(){if(!(cur.admin||cur.sm?.g))return `<div class="card">${t('perr')}</div>`;if(!S.guests||!S.gfeed||!S.grates){loadGuests();return `<div class="card">${t('wait')}</div>`}if(S.gErr)return `<div class="card pbad">${S.gErr}</div>`;if(S.gD)return grDetailV();const v=S.gT||'dash';return `<div class="prnav">${[['dash','لوحة المؤشرات'],['stays','النزلاء'],['feed','الآراء والشكاوى'],['rates','التقييمات'],['set','الإعدادات']].map(([k,n])=>`<button class="${k==v?'on':''}" onclick="S.gT='${k}';render()">${n}</button>`).join('')}</div>`+{dash:grDashV,stays:grStaysV,feed:grFeedV,rates:grRatesV,set:grSetV}[v]()}
 /* ===== لوحة التسعير: عرض جدول الأسعار ===== */
-const mcF={q:'',stay:0,cat:'all',sort:'name'},mcT=(a,e)=>L=='ar'?a:e;
+const mcF={q:'',stay:0,cat:'all',sort:'order'},mcT=(a,e)=>L=='ar'?a:e;
 const mcUnits=c=>PS.units.filter(u=>u.active!==false&&u.category===c);
 const mcTier=()=>mcF.stay?(PS.directLos||[])[mcF.stay-1]:null;
 function mcPrice(c,id){const base=prRate(c,id).night;if(!base)return '—';
  const d=id==='direct'?+mcTier()?.discount||0:0,o=PS.occ?.[c];
  const f=v=>prFmt(v*(1-d/100));
  let h=(d?`<s class="mc-o">${prFmt(base)}</s> `:'')+f(base)+(d?` <span class="mc-tag">-${d}%</span>`:'');
- if(o?.per)h+=`<small>${o.v.map((x,i)=>+x>0?`${i+1} ${mcT('فرد','pax')}: ${f(base+ +x)}`:'').filter(Boolean).join(' · ')}</small>`;
+ if(o?.per)h+=`<small>${o.v.slice(0,lim(c).a).map((x,i)=>`${i+1}${mcT(' فرد','P')}: ${f(base+(+x||0))}`).join(' · ')}</small>`;
  return h}
 function mcMeal(c){const m=xMeals().find(isBf),b=bf(c);
  if(!m||b.m=='no')return '—';
- if(b.m=='free')return `<span class="mc-pill free">✓ ${mcT('شامل الإفطار','Breakfast included')}</span>`;
- const p=b.m=='paid'&&+b.a?+b.a:+m[1];
+ if(b.m=='free')return `<span class="mc-pill free">✓ ${mcT('شامل الإفطار','Free Breakfast')}</span>`;
+ const p=+m[1];
  return p?`<span class="mc-pill">${prFmt(p)} ${mcT('ج.م / فرد','EGP / person')}</span>`:'—'}
 function mcRows(){const q=mcF.q.trim().toLowerCase();
  const list=PS.categories.filter(c=>(c+' '+mcUnits(c).map(u=>u.code).join(' ')).toLowerCase().includes(q)&&(mcF.cat=='all'||c===mcF.cat));
- list.sort((a,b)=>mcF.sort=='units'?mcUnits(b).length-mcUnits(a).length:mcF.sort=='direct'?prRate(b,'direct').night-prRate(a,'direct').night:a.localeCompare(b));
+ list.sort((a,b)=>mcF.sort=='units'?mcUnits(b).length-mcUnits(a).length:mcF.sort=='direct'?prRate(b,'direct').night-prRate(a,'direct').night:mcF.sort=='name'?a.localeCompare(b):0);
  const plans=prPlans();
  return list.map(c=>{const u=mcUnits(c),a=lim(c).a;return `<tr><td class="mc-cat">${esc(c)}</td><td><b>${u.length}</b></td><td class="mc-units">${u.map(x=>esc(x.code)).join(' · ')||'—'}</td><td><span class="mc-pill">${a>1?'1-'+a:a}</span></td><td>${mcMeal(c)}</td>${plans.map(p=>`<td class="mc-price">${mcPrice(c,p.id)}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${5+plans.length}">${mcT('لا توجد نتائج مطابقة','No matching categories')}</td></tr>`}
 window.mcSet=(k,v)=>{mcF[k]=k=='stay'?+v:v;$('mc-body').innerHTML=mcRows()};
@@ -674,8 +689,8 @@ prDashV=function(){prEnsure();
 <div class="card mc-bar"><input placeholder="${mcT('ابحث باسم الفئة أو رقم الوحدة…','Search category or unit…')}" value="${esc(mcF.q)}" oninput="mcSet('q',this.value)">
 <select onchange="mcSet('stay',this.value)">${opt(0,mcT('السعر اليومي بدون خصم','Daily rate'),mcF.stay)}${los.map((x,i)=>opt(i+1,tier(x),mcF.stay)).join('')}</select>
 <select onchange="mcSet('cat',this.value)">${opt('all',mcT('كل الفئات','All categories'),mcF.cat)}${PS.categories.map(c=>opt(c,c,mcF.cat)).join('')}</select>
-<select onchange="mcSet('sort',this.value)">${opt('name',mcT('ترتيب: الفئة','Sort: category'),mcF.sort)}${opt('units',mcT('ترتيب: عدد الوحدات','Sort: units'),mcF.sort)}${opt('direct',mcT('ترتيب: سعر الدايركت','Sort: Direct rate'),mcF.sort)}</select></div>
-<div class="card mc-table"><div class="tw"><table><thead><tr>${[mcT('فئة الغرف','Category'),mcT('عدد الوحدات','Units'),mcT('أرقام الوحدات','Unit numbers'),mcT('عدد الأفراد','Occupancy'),mcT('الإفطار','Breakfast'),...prPlans().map(p=>esc(p.name)+' <small>EGP</small>')].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody id="mc-body">${mcRows()}</tbody></table></div></div>
+<select onchange="mcSet('sort',this.value)">${opt('order',mcT('ترتيب: الجدول','Sort: default'),mcF.sort)}${opt('name',mcT('ترتيب: الفئة','Sort: category'),mcF.sort)}${opt('units',mcT('ترتيب: عدد الوحدات','Sort: units'),mcF.sort)}${opt('direct',mcT('ترتيب: سعر الدايركت','Sort: Direct rate'),mcF.sort)}</select></div>
+<div class="card mc-table"><div class="tw"><table><thead><tr>${[mcT('فئة الغرف','Room category'),mcT('عدد الوحدات','Units'),mcT('أرقام الوحدات','Unit names / numbers'),mcT('عدد الأفراد','Occupancy'),mcT('الإفطار','Breakfast'),...prPlans().map(p=>esc(p.name)+' <small>EGP</small>')].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody id="mc-body">${mcRows()}</tbody></table></div></div>
 <div class="card mc-extra">${sites.length?`<details><summary>${mcT('المواقع والعمولات','Sites and commissions')}</summary><p>${sites.map(x=>`${esc(x[0])}: ${+x[1]||0}%`).join(' · ')}</p></details>`:''}<button onclick="go('prquery')">${mcT('استعلام الأسعار','Price inquiry')}</button> <button class="g" onclick="go('price')">${mcT('إدارة الوحدات والخطط','Manage units and plans')}</button></div>`};
 Object.assign(window,{grFilter,grNew,grBack,grOpenG,grSet,grSave,grDel,grAuto,grFeedNew,grFeedEdit,grFeedSave,grFeedDel,grRateNew,grRateEdit,grRateSave,grRateDel,grSrcSet,grSrcAdd,grSrcDel,grCrSet,grCrAdd,grCrDel,grImport,grCsvStays,grCsvFeed,grCsvRates,S});
 </script>
