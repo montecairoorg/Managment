@@ -49,7 +49,10 @@ button{transition:transform .15s,border-color .15s,filter .15s}button:hover{filt
 .in{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}
 .tst{position:fixed;inset:0;background:#0008;z-index:1000;display:grid;place-items:center;padding:20px}.tst .card{text-align:center;min-width:260px;animation:in .2s}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.mc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.mc-note{border-inline-start:4px solid var(--gold)}.mc-bar{display:flex;gap:10px;flex-wrap:wrap}.mc-bar>*{flex:1;min-width:170px;width:auto}.mc-table table{min-width:1050px;width:100%}.mc-table th{color:var(--mut);text-align:start;white-space:nowrap}.mc-table td{vertical-align:middle}.mc-cat,.mc-price{font-weight:800}.mc-price{white-space:nowrap;font-variant-numeric:tabular-nums}.mc-price small{display:block;color:var(--mut);font-weight:500}.mc-units{color:var(--mut);font-size:12px;max-width:300px}.mc-o{color:var(--mut);font-weight:500;font-size:11px}.mc-tag{color:var(--ok);font-size:11px}.mc-pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 10px;white-space:nowrap;font-size:12px}.mc-pill.free{color:var(--ok)}
+.mc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.mc-note{border-inline-start:4px solid var(--gold)}.mc-bar{display:flex;gap:10px;flex-wrap:wrap}.mc-bar>*{flex:1;min-width:170px;width:auto}.mc-table table{min-width:1050px;width:100%}.mc-table th{color:var(--mut);text-align:start;white-space:nowrap}.mc-table td{vertical-align:middle}.mc-cat,.mc-price{font-weight:800}.mc-price{white-space:nowrap;font-variant-numeric:tabular-nums}.mc-price small{display:block;color:var(--mut);font-weight:500}.mc-units{color:var(--mut);font-size:12px;max-width:300px}.mc-o{color:var(--mut);font-weight:500;font-size:11px}.mc-tag{color:var(--ok);font-size:11px}.mc-pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 10px;white-space:nowrap;font-size:12px}.mc-pill.free{color:#177a57;background:#ecf8f2;border-color:#bfe3d2;font-weight:700}
+.mc-table td:nth-child(5) .mc-pill:not(.free){color:#b85c0e;background:#fff6ed;border-color:#f8d9bb;font-weight:700}
+.mc-table th{text-transform:uppercase;font-size:11px}
+.mc-table th,.mc-table td{padding-block:16px}
 @media print{body:has(.mc-table) :is(header,nav,.mc-bar,.mc-extra,.mc-head button){display:none!important}body:has(.mc-table){background:#fff;color:#000;--tx:#000;--mut:#333;--card:#fff;--line:#bbb}.mc-table table{min-width:0;font-size:10px}.mc-table .tw{overflow:visible}}
 </style>
 </head>
@@ -376,20 +379,7 @@ function prEnsure(){
  PS.plans??=[{id:'direct',name:'Direct',active:true,rates:{}},{id:'individuals',name:'Individuals',active:true,rates:{}},{id:'companies',name:'Companies',active:true,rates:{}},{id:'regular',name:'Regular Guest',active:true,rates:{}}];
  PS.directLos??=[{from:7,to:13,discount:5},{from:14,to:29,discount:10},{from:30,to:365,discount:18}];
  PS.plans.forEach(p=>{p.rates??={};if(!Object.keys(p.rates).length){PS.categories.forEach(c=>{const old=PS.rooms.find(r=>r[0]===c),b=old?+old[2]||0:0;if(b)p.rates[c]={night:b,weekly:p.id==='direct'?Math.round(b*7*.95):0,monthly:p.id==='direct'?Math.round(b*30*.82):0}})}});
- prSheet();
 }
-/* جدول الأسعار المعتمد: يُطبق مرة واحدة على البيانات المحفوظة */
-function prSheet(){if(PS.sheetV===1)return;
- const T=[['One Bedroom Ground','A001 A003 A002',2,2700,2600,2500],['One Bedroom Superior','D103 D305 D205',2,2700,2600,2500],['Two Bedrooms','D102 D104 C301A D203 C501A',4,2900,2850,2800],['Three Bed Room','A201',6,4000,3750,3700],['Duplex Ground','C005 C001',6,3000,2750,2700],['Suite',[2,3,4,5].flatMap(f=>[1,2,3,4,5,6].map(n=>'S'+f+'0'+n)).join(' '),3,2950,2800,2700],['One Bedroom Pool View','D301A',2,2800,2650,2600],['Two Bedrooms Deluxe','C501B C301B C201A D301B',4,3300,3100,3000],['Studio','D202B',2,2300,2200,2200]];
- const P=[['direct','Direct Rate'],['regular','Regular Guest'],['companies','Companies']];
- PS.categories=T.map(r=>r[0]);
- PS.rooms=T.map(r=>[r[0],r[1].split(' ').length,r[3]]);
- PS.units=T.flatMap(r=>r[1].split(' ').map(code=>({code,category:r[0],pax:null,active:true})));
- const mine=P.map(([id,name],j)=>{const o=PS.plans.find(x=>x.id===id)||{id,meals:[]};return{...o,name,active:true,rates:Object.fromEntries(T.map(r=>[r[0],{night:r[3+j],weekly:0,monthly:0}]))}});
- PS.plans=[...mine,...PS.plans.filter(x=>!P.some(y=>y[0]===x.id)).map(x=>({...x,active:false}))];
- PS.lim??={};PS.occ??={};
- T.forEach(r=>{(PS.lim[r[0]]??={}).a=r[2];PS.occ[r[0]]=r[0]==='Suite'?{per:1,v:[0,300,400]}:{per:0,v:[]}});
- PS.sheetV=1}
 const prPlans=()=>{prEnsure();return PS.plans.filter(p=>p.active!==false)};
 const prUnitMatch=q=>{q=(q||'').trim().toLowerCase();return q?PS.units.filter(u=>(u.code||'').toLowerCase().includes(q)||(u.category||'').toLowerCase().includes(q)):[]};
 function prRate(category,planId){prEnsure();const p=PS.plans.find(x=>x.id===planId);if(!p)return {night:0,weekly:0,monthly:0};const v=p.rates?.[category];if(v&&typeof v==='object')return {night:+v.night||0,weekly:+v.weekly||0,monthly:+v.monthly||0};const old=PS.rooms.find(x=>x[0]===category),base=old?+old[2]||0:0;return planId==='direct'?{night:base,weekly:Math.round(base*7*.95),monthly:Math.round(base*30*.82)}:{night:0,weekly:0,monthly:0}}
