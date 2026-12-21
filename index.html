@@ -471,7 +471,7 @@ Object.assign(window,{render,setSm,dlSet,arSet,arClr});
 const xOcc=c=>(PS.occ??={})[c]??={per:0,v:[]},xKid=()=>PS.kid??={per:0,price:0};
 /* قائمة الوجبات الوحيدة: [الاسم، سعر الكبير، سعر الطفل، المعرّف] */
 const xMeals=()=>{PS.meals??=[['إفطار',0,0],['نصف إقامة',0,0],['إقامة كاملة',0,0]];if(PS.meals.some(m=>!m[3]))PS.meals=PS.meals.filter(m=>m[0]!=='بدون وجبات').map((m,i)=>[m[0],m[1],m[2],m[3]||'m'+i]);return PS.meals};
-const bf=c=>PS.bf?.[c]||{m:'',a:0,c:0},isBf=m=>/^(ال)?[إا]?فطار$/.test(String(m?.[0]||'').trim());
+const bf=c=>/^suite$/i.test(c.trim())?{m:'free',a:0,c:0}:{m:'paid',a:150,c:150},isBf=m=>/^(ال)?[إا]?فطار$/.test(String(m?.[0]||'').trim());
 const lim=c=>{const l=PS.lim?.[c]||{},o=PS.occ?.[c],k=PS.kid;let top=0;if(o?.per)o.v.forEach((v,i)=>{if(+v>0)top=i+1});return{a:l.a??Math.max(2,top),c:l.c??(k?.per&&+k.price>0?4:0)}};
 const planInc=id=>PS.plans.find(p=>p.id===id)?.meals||[],siteInc=si=>si>=0?PS.sites[si]?.[3]||[]:[];
 /* سعر الوجبة لفئة معينة: null = غير متاحة */
@@ -510,13 +510,20 @@ const num=(v,h)=>`<input type="number" min="0" style="min-width:70px" value="${v
 const occV=()=>{const k=xKid();return `<div class="card"><h2>السعر حسب عدد الأفراد (زيادة في الليلة)</h2><div class="tw"><table><tr><th>الفئة</th><th>طريقة التسعير</th>${[1,2,3,4,5,6].map(i=>`<th>${i} فرد</th>`).join('')}</tr>${PS.categories.map((c,i)=>{const o=xOcc(c),h=`PS_C(${i})`;return `<tr><td>${esc(c)}</td><td><select style="min-width:130px" onchange="xSet('mode',${h},0,this.value)"><option value="0">يشمل جميع الأفراد</option><option value="1" ${o.per?'selected':''}>حسب العدد</option></select></td>${[0,1,2,3,4,5].map(j=>`<td>${o.per?num(o.v[j],`xSet('occ',${h},${j},this.value)`):'—'}</td>`).join('')}</tr>`}).join('')}</table></div></div>
 <div class="card"><h2>الأطفال</h2><div class="two"><label>طريقة الحساب<select onchange="xSet('kid','per',0,this.value)"><option value="0">السعر يشمل الأطفال</option><option value="1" ${k.per?'selected':''}>سعر إضافي للطفل</option></select></label><label>سعر الطفل في الليلة${num(k.price,"xSet('kid','price',0,this.value)")}</label></div></div>`};
 const mealsV=()=>`<div class="card"><h2>قائمة الوجبات (للفرد في الليلة)</h2><p class="rate-muted">تُعرَّف كل وجبة هنا مرة واحدة. الوجبة بدون سعر لا تظهر في الاستعلام إلا إذا كانت مشمولة.</p><div class="tw"><table><tr><th>الوجبة</th><th>للكبير</th><th>للطفل</th><th></th></tr>${xMeals().map((m,i)=>`<tr><td><input value="${esc(m[0])}" onchange="xSet('meal',${i},0,this.value)"></td><td>${num(m[1],`xSet('meal',${i},1,this.value)`)}</td><td>${num(m[2],`xSet('meal',${i},2,this.value)`)}</td><td><button class="r" onclick="xDelMeal(${i})">حذف</button></td></tr>`).join('')}</table></div><p><button class="g" onclick="xSet('add')">+ إضافة وجبة</button></p></div>`;
-prSitesUI=function(){const el=$('pr-sites');if(el)el.innerHTML=PS.sites.map((x,i)=>`<div class="pb"><div class="pr"><input class="w" value="${esc(x[0])}" placeholder="اسم القناة" onchange="prSiteSet(${i},0,this.value)"> عمولة <input type="number" min="0" max="99" value="${+x[1]||0}" onchange="prSiteSet(${i},1,this.value)"> % <label class="ck"><input type="checkbox" ${x[2]===false?'':'checked'} onchange="prSiteSet(${i},2,this.checked)"> نشط</label><button class="r" onclick="prSiteDeleteNew(${i})">حذف</button></div><div class="pr"><b>سعر القناة يشمل:</b> ${incBox(x[3],j=>`xSiteMeal(${i},${j},this.checked)`)}</div></div>`).join('')};
+prSitesUI=function(){const el=$('pr-sites');if(el)el.innerHTML=PS.sites.map((x,i)=>`<div class="pb"><div class="pr"><input class="w" value="${esc(x[0])}" placeholder="اسم القناة" onchange="prSiteSet(${i},0,this.value)"> عمولة <input type="number" min="0" max="99" value="${+x[1]||0}" onchange="prSiteSet(${i},1,this.value)"> % <label class="ck"><input type="checkbox" ${x[2]===false?'':'checked'} onchange="prSiteSet(${i},2,this.checked)"> نشط</label><button class="r" onclick="prSiteDeleteNew(${i})">حذف</button></div></div>`).join('')};
 const qv0=prQueryV;prQueryV=()=>`<div class="card"><h2>الأفراد والوجبات</h2><div class="grid" id="pr-guests">${guests("qRun()",PS.categories[0],prPlans()[0]?.id)}</div></div>`+qv0().replace('onclick="prDoQuery()"','onclick="prDoQuery();qRun()"');
-const PTABS=[['rooms','الغرف والوحدات'],['rates','خطط الأسعار'],['occ','السعة والأطفال'],['meals','الوجبات'],['ch','قنوات الحجز']];
+const PTABS=[['rooms','الغرف والوحدات'],['rates','الأسعار والخصومات'],['ch','قنوات الحجز']];
 const ptGo=k=>{S.pt=k;render()};
-const mv0=prManageV;prManageV=()=>{const d=document.createElement('div');d.innerHTML=mv0();const[cats,units,plans,sites,los]=[...d.firstElementChild.children].map(x=>x.outerHTML),pt=S.pt||'rooms';
-const d2=document.createElement('div');d2.innerHTML=plans;d2.querySelectorAll('details').forEach((el,i)=>{const p=prPlans()[i];el.insertAdjacentHTML('beforeend',`<div class="pr"><b>الخطة تشمل:</b> ${incBox(p.meals,j=>`xPlanMeal('${p.id}',${j},this.checked)`)}</div>`)});
-const body={rooms:cats+units,rates:d2.innerHTML+los,occ:limitsV()+occV(),meals:mealsV(),ch:sites}[pt];
+const mv0=prManageV;prManageV=()=>{const box=h=>{const d=document.createElement('div');d.innerHTML=h;return d};
+const[cats,units,plans,sites,los]=[...box(mv0()).firstElementChild.children].map(x=>x.outerHTML),pt=PTABS.some(x=>x[0]===S.pt)?S.pt:'rooms';
+/* الفئات: عمود أقصى عدد أفراد */
+const c=box(cats);c.querySelectorAll('tr').forEach((tr,i)=>{const at=tr.lastElementChild;at.insertAdjacentHTML('beforebegin',i?`<td><input type="number" min="1" max="6" style="min-width:70px" value="${lim(PS.categories[i-1]).a}" onchange="xCat(${i-1},'a',this.value)"></td>`:'<th>أقصى عدد أفراد</th>')});
+/* الوحدات: بدون الاستيراد الجماعي */
+const u=box(units);u.querySelectorAll('h3,h3~*').forEach(x=>x.remove());
+/* الأسعار: سعر الليلة فقط */
+const r=box(plans);r.querySelectorAll('tr').forEach(tr=>[...tr.children].slice(3).forEach(x=>x.remove()));
+const extra=box(occV()).querySelector('.card')?.outerHTML||'';
+const body={rooms:c.innerHTML+u.innerHTML,rates:r.innerHTML+extra+los,ch:sites}[pt];
 return `<div class="card"><h2>إدارة الأسعار</h2><div class="pr">${PTABS.map(([k,n])=>`<button class="${k==pt?'':'g'}" onclick="ptGo('${k}')">${n}</button>`).join('')}</div></div><fieldset class="pf" ${lvP()<2?'disabled':''}>${body}</fieldset>`};
 Object.assign(window,{S,xSet,xDelMeal,xPlanMeal,xSiteMeal,ptGo,prDoQuery,render,PS_C:i=>PS.categories[i],xCat,qRun});
 /* ===== متابعة المبيعات (Sales Follow-up) ===== */
