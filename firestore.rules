@@ -113,7 +113,7 @@ service cloud.firestore {
       allow delete: if c in ['lfaults','lifts','equip'] && isAdmin();
     }
     function full() { return isAdmin() || me('e1') || me('e2') || me('view'); }
-    function mine(d) { return me('e0') && d.mgr == request.auth.uid; }
+    function mine(d) { return me('e0') && (d.mgr == request.auth.uid || request.auth.uid in d.mgrs); }
     function closed(m) { return exists(/databases/$(db)/documents/kmonth/$(m))
       && get(/databases/$(db)/documents/kmonth/$(m)).data.get('closed', false) == true; }
     match /kstaff/{id} {
@@ -124,7 +124,8 @@ service cloud.firestore {
     match /kevals/{id} {
       allow read: if full() || mine(resource.data);
       allow create: if !closed(request.resource.data.month) && (isAdmin() || me('e1') || me('e2') || mine(request.resource.data));
-      allow update: if !closed(resource.data.month) && (isAdmin() || me('e1') || me('e2') || (mine(resource.data) && request.resource.data.mgr == resource.data.mgr));
+      allow update: if !closed(resource.data.month) && (isAdmin() || me('e1') || me('e2') || (mine(resource.data) && request.resource.data.get('mgr', '') == resource.data.get('mgr', '')
+        && request.resource.data.get('mgrs', []) == resource.data.get('mgrs', [])));
     }
     match /kmonth/{m} {
       allow read: if request.auth != null;
