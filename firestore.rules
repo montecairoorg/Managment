@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isAdmin() { return request.auth != null && request.auth.token.email == 'it@montecairo.com'; }
+    function sec(t) { return t == 'd' ? 'daily' : 'half'; }
+    function lvl(dept, t) {
+      return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(db)/documents/users/$(request.auth.uid)).data.perms.get(dept, {}).get(sec(t), 0)
+        : 0;
+    }
+    function wl(dept) {
+      return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(db)/documents/users/$(request.auth.uid)).data.perms.get(dept, {}).get('week', 0)
+        : 0;
+    }
+    match /staff/{dept} {
+      allow read: if isAdmin() || wl(dept) >= 1;
+      allow write: if isAdmin() || wl(dept) >= 2;
+    }
+    match /schedules/{id} {
+      allow get: if isAdmin() || wl(id.split('_')[0]) >= 1;
+      allow list: if isAdmin() || wl(resource.data.dept) >= 1;
+      allow create, update: if isAdmin() || (wl(id.split('_')[0]) >= 2 && request.resource.data.dept == id.split('_')[0]);
+      allow delete: if isAdmin() || wl(id.split('_')[0]) >= 2;
+    }
+    match /logs/{id} {
+      allow read: if isAdmin();
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+    function sg() {
+      return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+        && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('sm', {}).get('g', false) == true;
+    }
+    match /guests/{id} {
+      allow read, write: if isAdmin() || sg();
+    }
+    match /gfeed/{id} {
+      allow read, write: if isAdmin() || sg();
+    }
+    match /grates/{id} {
+      allow read, write: if isAdmin() || sg();
+    }
+    match /settings/guestLists {
+      allow read, write: if isAdmin() || sg();
+    }
+    function pl() {
+      return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('price', 0)
+        : 0;
+    }
+    match /settings/pricing {
+      allow read: if isAdmin() || pl() >= 1 || sg();
+      allow write: if isAdmin() || pl() >= 2;
+    }
+    function sf() {
+      return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+        && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('sm', {}).get('f', false) == true;
+    }
+    match /leads/{id} {
+      allow read, create, update: if isAdmin() || sf();
+      allow delete: if isAdmin();
+    }
+    match /settings/salesLists {
+      allow read, write: if isAdmin() || sf();
+    }
+    match /users/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isAdmin();
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pw']);
+    }
+    match /reports/{id} {
+      allow read: if isAdmin() || (lvl(resource.data.dept, resource.data.t) >= 1
+        && (!(resource.data.dept in ['recs','accs']) || lvl(resource.data.dept, resource.data.t) != 2 || resource.data.uid == request.auth.uid));
+      allow create: if isAdmin() || (lvl(request.resource.data.dept, request.resource.data.t) >= 2
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.created == request.time);
+      allow update: if isAdmin()
+        || (resource.data.dept in ['recs','accs'] && lvl(resource.data.dept, resource.data.t) == 3
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.dept == resource.data.dept
+        && request.resource.data.created == resource.data.created)
+        || (resource.data.uid == request.auth.uid
+        && request.time < resource.data.created + duration.value(24, 'h')
+        && lvl(resource.data.dept, resource.data.t) >= 2
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.dept == resource.data.dept
+        && request.resource.data.created == resource.data.created);
+      allow delete: if isAdmin();
+    }
+
+    function ops() { return exists(/databases/$(db)/documents/settings/ops)
+      ? get(/databases/$(db)/documents/settings/ops).data : {}; }
+    function me(k) { return request.auth != null && request.auth.uid in ops().get(k, []); }
+    function rev() { return request.auth != null && ops().get('rev', '') == request.auth.uid; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    match /settings/ops {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    match /mfaults/{id} {
+      allow read: if isAdmin() || rev() || lvl('mnt','d') >= 1;
+      allow create: if isAdmin() || rev() || (lvl('mnt','d') >= 2 && !request.resource.data.keys().hasAny(['rv','rvBy']));
+      allow update: if isAdmin() || rev()
+        || (lvl('mnt','d') >= 1 && changed().hasOnly(['ack','ackBy']))
+        || (lvl('mnt','d') >= 2 && (!changed().hasAny(['rv','rvBy']) || request.resource.data.rv == false));
+      allow delete: if isAdmin();
+    }
+    match /{c}/{id} {
+      allow read: if c in ['lfaults','lifts','equip'] && (isAdmin() || rev() || lvl('mnt','d') >= 1);
+      allow create, update: if c in ['lfaults','lifts','equip'] && (isAdmin() || rev() || lvl('mnt','d') >= 2);
+      allow delete: if c in ['lfaults','lifts','equip'] && isAdmin();
+    }
+    function full() { return isAdmin() || me('e1') || me('e2') || me('view'); }
+    function mine(d) { return me('e0') && d.mgr == request.auth.uid; }
+    function closed(m) { return exists(/databases/$(db)/documents/kmonth/$(m))
+      && get(/databases/$(db)/documents/kmonth/$(m)).data.get('closed', false) == true; }
+    match /kstaff/{id} {
+      allow read: if full() || mine(resource.data);
+      allow create: if isAdmin() || mine(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+    match /kevals/{id} {
+      allow read: if full() || mine(resource.data);
+      allow create: if !closed(request.resource.data.month) && (isAdmin() || me('e1') || me('e2') || mine(request.resource.data));
+      allow update: if !closed(resource.data.month) && (isAdmin() || me('e1') || me('e2') || (mine(resource.data) && request.resource.data.mgr == resource.data.mgr));
+    }
+    match /kmonth/{m} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin() || (me('io') && !closed(m));
+    }
+  }
+}
